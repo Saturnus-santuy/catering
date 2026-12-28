@@ -1,0 +1,16 @@
+[hidden]{display:none!important}
+/* satu kolom ala aplikasi HP: daftar pesanan, form, dokumen */
+:root{--bg:#f3f6f2;--kartu:#fff;--fg:#17241c;--redup:#5c6b61;--garis:#d5ded6;--aksen:#1f6b45;--aksenfg:#fff;--awas:#b3401f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101612;--kartu:#19211b;--fg:#e8efe9;--redup:#9aab9f;--garis:#2e3a31;--aksen:#6fcf97;--aksenfg:#0d1a12;--awas:#ff9a76;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101612;--kartu:#19211b;--fg:#e8efe9;--redup:#9aab9f;--garis:#2e3a31;--aksen:#6fcf97;--aksenfg:#0d1a12;--awas:#ff9a76;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;margin:0}
+main{max-width:560px;margin:auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px}p{margin:8px 0}.redup{color:var(--redup);font-size:14px}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--aksen);background:transparent;color:var(--aksen)}
+button.utama{background:var(--aksen);color:var(--aksenfg);font-weight:600;width:100%}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--aksen);outline-offset:2px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:14px;color:var(--redup);margin-top:10px}
+input,textarea,select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--garis);background:var(--kartu);color:var(--fg)}
+.deret{display:flex;flex-wrap:wrap;gap:8px}.item{display:grid;grid-template-columns:1fr 72px 100px 44px;gap:6px;margin-top:6px}.item input{min-width:0;padding:8px}
+.awas{color:var(--awas);font-weight:600}img{width:100%;border:1px solid var(--garis);background:#fff}details summary{cursor:pointer;min-height:32px}

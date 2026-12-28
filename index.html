@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<title>Dokumen katering</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Aplikasi HP untuk usaha katering: isi pesanan sekali, lalu buat surat penawaran, surat jalan, invoice, dan kwitansi sebagai gambar. Mencatat DP, pelunasan, dan jatuh tempo.">
+<main>
+<section id="hal-daftar">
+ <h1 id="judul">Dokumen katering</h1>
+ <p class="redup">Isi pesanan sekali, semua suratnya jadi.</p>
+ <button class="utama" id="baru">+ Pesanan baru</button>
+ <div id="daftar"></div>
+ <details class="kartu"><summary>Data usaha dan menu</summary>
+  <label for="u-nama">Nama katering</label><input id="u-nama">
+  <label for="u-alamat">Alamat</label><input id="u-alamat">
+  <label for="u-telp">Telepon</label><input id="u-telp" inputmode="tel">
+  <label for="u-pemilik">Nama penanda tangan</label><input id="u-pemilik">
+  <label for="u-rek">Rekening pembayaran (tampil di invoice)</label><input id="u-rek">
+  <label for="u-menu">Menu, satu per baris: nama = harga</label><textarea id="u-menu" rows="4"></textarea>
+  <p><button id="simpan-usaha">Simpan data usaha</button></p>
+ </details>
+ <details class="kartu"><summary>Cadangan data</summary>
+  <p class="redup">Data hanya tersimpan di HP ini. Salin cadangannya sesekali.</p>
+  <textarea id="cadangan" rows="3" aria-label="Teks cadangan"></textarea>
+  <p class="deret"><button id="salin">Salin cadangan</button><button id="pulih">Pulihkan dari teks</button></p>
+ </details>
+</section>
+<section id="hal-form" hidden>
+ <button data-ke="daftar">‹ Kembali</button><h2>Pesanan baru</h2>
+ <div class="kartu" id="kotak-ai" hidden><label for="chat">Tempel chat pesanan, AI yang mengisi formnya</label><textarea id="chat" rows="3" placeholder="PT Maju pesan 100 nasi box 25rb, kirim 5 Januari ke Jl. Contoh"></textarea><p><button id="isi-ai">Isi otomatis dengan AI</button></p></div>
+ <label for="f-nama">Nama pelanggan / perusahaan</label><input id="f-nama">
+ <label for="f-po">Nomor PO pelanggan (jika ada)</label><input id="f-po">
+ <label for="f-alamat">Alamat kirim</label><input id="f-alamat">
+ <label for="f-kirim">Tanggal kirim / acara</label><input id="f-kirim" type="date">
+ <label>Pesanan (menu, porsi, harga)</label><div id="items"></div><datalist id="menu"></datalist>
+ <p><button id="tambah">+ Menu lain</button></p>
+ <p id="hitung"></p>
+ <label><input type="checkbox" id="f-cek" style="width:auto"> Data sudah saya periksa</label>
+ <p><button class="utama" id="simpan">Simpan pesanan</button></p>
+</section>
+<section id="hal-detail" hidden><button data-ke="daftar">‹ Kembali</button><div id="detail"></div></section>
+<p id="pesan" role="status" class="awas" style="position:sticky;bottom:8px"></p>
+</main>
+<script src="script.js"></script>
