@@ -15,20 +15,25 @@ const tabs = [
 const header = (businessName) => {
   const isBrand = businessName === brand.name
   return `
-  <header class="sticky top-0 z-20 border-b-[3px] border-foreground bg-background">
-    <div class="mx-auto flex min-h-20 w-full max-w-6xl items-center justify-between gap-3 px-4">
-      <button type="button" data-action="home" aria-label="Ke Beranda" class="flex items-center gap-3 text-left">
+  <header class="sticky top-0 z-20 border-b-[3px] border-foreground bg-primary text-primary-foreground">
+    <div aria-hidden="true" class="brutal-stripes h-2 border-b-[3px] border-foreground"></div>
+    <div class="mx-auto flex min-h-20 w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <button type="button" data-action="home" aria-label="Ke Beranda" class="group flex min-w-0 items-center gap-3 text-left">
         ${
           isBrand
-            ? `<img src="${brand.logo}" alt="" width="700" height="304" class="h-12 w-auto object-contain">`
-            : `<span class="grid size-11 place-items-center border-2 border-foreground bg-primary text-primary-foreground">${icon('crown', 24)}</span>`
+            ? `<span class="shrink-0 border-2 border-foreground bg-card px-2 py-1 shadow-[3px_3px_0_0_#111] transition-transform duration-150 group-hover:-rotate-3">
+                 <img src="${brand.logo}" alt="" width="700" height="304" class="h-9 w-auto max-w-[112px] object-contain sm:h-10">
+               </span>`
+            : `<span class="grid size-12 shrink-0 place-items-center border-[3px] border-foreground bg-secondary text-foreground shadow-[3px_3px_0_0_#111] transition-transform duration-150 group-hover:-rotate-3">${icon('crown', 24)}</span>`
         }
-        <span class="border-l-[3px] border-foreground pl-3">
-          <strong class="block font-display text-lg font-extrabold leading-tight text-foreground">${escapeHtml(businessName)}</strong>
-          <small class="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">${escapeHtml(brand.tagline)}</small>
+        <span class="min-w-0 border-l-[3px] border-secondary pl-3">
+          <strong class="block truncate font-display text-lg font-extrabold leading-tight tracking-tight text-primary-foreground">${escapeHtml(businessName)}</strong>
+          <small class="mt-0.5 flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-secondary">
+            ${icon('crown', 12)}<span class="truncate">${escapeHtml(brand.tagline)}</span>
+          </small>
         </span>
       </button>
-      <div class="hidden items-center gap-2 border-2 border-foreground bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-wide shadow-[3px_3px_0_0_#111] sm:flex">
+      <div class="hidden shrink-0 items-center gap-2 border-2 border-foreground bg-secondary px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-foreground shadow-[3px_3px_0_0_#111] sm:flex">
         ${icon('calendar', 16)}<span>${formatDate(localDay(), true)}</span>
       </div>
     </div>

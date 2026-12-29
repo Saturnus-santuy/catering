@@ -131,4 +131,13 @@
   .paper-table th {
     @apply bg-secondary font-bold;
   }
+
+  /* Garis miring kuning di tepi kepala aplikasi (neo-brutalism). */
+  .brutal-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--secondary) 0 10px,
+      var(--primary) 10px 20px
+    );
+  }
 }
