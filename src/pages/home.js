@@ -65,12 +65,8 @@ const hero = (businessName) => `
       </p>
       ${Button({ label: 'Buat Pesanan Baru', action: 'new', glyph: 'plus', variant: 'gold', size: 'lg' })}
     </div>
-    ${
-      businessName === brand.name
-        ? `<img src="${brand.logo}" alt="" width="700" height="304"
-             class="pointer-events-none absolute right-[6%] top-1/2 hidden w-[32%] max-w-[300px] -translate-y-1/2 object-contain object-center lg:block">`
-        : ''
-    }
+    <img src="${brand.logo}" alt="" width="700" height="304"
+      class="pointer-events-none absolute right-[6%] top-1/2 hidden w-[32%] max-w-[300px] -translate-y-1/2 object-contain object-center lg:block">
   </section>`
 
 export const renderHome = () => {
