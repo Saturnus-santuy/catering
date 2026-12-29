@@ -48,11 +48,11 @@ const cloud = (() => {
     loggedIn: () => Boolean(session),
     login: (email, password) => auth('password', { email, password }),
     logout: () => { keep(null); version = null },
-    async tulis(jenis, poin) {
+    async ai(payload) {
       const send = () => fetch('/api/tulis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access}` },
-        body: JSON.stringify({ jenis, poin }),
+        body: JSON.stringify(payload),
       })
       let res = await send()
       if (res.status === 401 && session) {
@@ -60,7 +60,7 @@ const cloud = (() => {
       }
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw Error(data.error || 'AI tidak bisa dihubungi.')
-      return data.teks
+      return data
     },
     async load() {
       const rows = await request('?kunci=eq.state&select=isi,diubah')

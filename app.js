@@ -122,7 +122,7 @@ function home() {
 }
 const itemRow = () => `<fieldset class="item-line"><legend>Rincian menu</legend>${field('Nama menu', 'item', 'required list="catalog" maxlength="100" placeholder="Pilih atau ketik menu"')}<div class="two">${field('Porsi', 'qty', 'type="number" min="1" max="100000" required value="1"')}${field('Harga / porsi (Rp)', 'price', 'type="number" min="0" max="100000000" required placeholder="0"')}</div>${btn('Hapus menu', 'remove-item', '', 'text-btn')}</fieldset>`
 function newOrder() {
-  return `${pageTitle('Pesanan Baru', 'Isi data sekali untuk membuat pesanan dan dokumennya.', 'home')}<form id="order-form" class="form-stack">${panel('Data Pesanan', `<div class="two">${field('Nama pelanggan', 'customer', 'required maxlength="120" placeholder="Contoh: PT Nusantara Jaya"')}${field('Nomor PO', 'po', 'required maxlength="50" placeholder="Contoh: PO-025"')}</div>${field('Alamat pengiriman', 'address', 'required maxlength="250" placeholder="Tulis alamat lengkap"')}${field('Tanggal kirim', 'day', `type="date" required value="${localDay()}"`)}`)}${panel('Daftar Menu', `<datalist id="catalog">${state.menu.map(i => `<option value="${safe(i.name)}"></option>`).join('')}</datalist><div id="items">${itemRow()}</div>${btn('Tambah menu', 'add-item', 'plus', 'secondary')}<div class="total-line">Total pesanan <output id="order-total">Rp0</output></div>`)}<label class="check"><input name="checked" required type="checkbox"> Data sudah diperiksa</label><button class="btn primary" type="submit">${icon('box', 19)} Simpan Pesanan</button></form>`
+  return `${pageTitle('Pesanan Baru', 'Isi data sekali untuk membuat pesanan dan dokumennya.', 'home')}<form id="order-form" class="form-stack">${panel('Isi Otomatis dari Chat', `<label>Tempel chat pelanggan<textarea name="chat" maxlength="1500" rows="4" placeholder="Contoh: SD Bina Harapan pesan 100 nasi box @25rb, kirim 5 Januari ke Jl. Contoh"></textarea></label><button type="button" class="btn secondary" data-action="read-chat">✨ Isi form otomatis</button><p id="chat-status" role="status">Hapus nomor HP dan data pribadi yang tidak perlu.</p>`)}${panel('Data Pesanan', `<div class="two">${field('Nama pelanggan', 'customer', 'required maxlength="120" placeholder="Contoh: PT Nusantara Jaya"')}${field('Nomor PO', 'po', 'required maxlength="50" placeholder="Contoh: PO-025"')}</div>${field('Alamat pengiriman', 'address', 'required maxlength="250" placeholder="Tulis alamat lengkap"')}${field('Tanggal kirim', 'day', `type="date" required value="${localDay()}"`)}`)}${panel('Daftar Menu', `<datalist id="catalog">${state.menu.map(i => `<option value="${safe(i.name)}"></option>`).join('')}</datalist><div id="items">${itemRow()}</div>${btn('Tambah menu', 'add-item', 'plus', 'secondary')}<div class="total-line">Total pesanan <output id="order-total">Rp0</output></div>`)}<label class="check"><input name="checked" required type="checkbox"> Data sudah diperiksa</label><button class="btn primary" type="submit">${icon('box', 19)} Simpan Pesanan</button></form>`
 }
 function detail() {
   const o = state.orders.find(i => i.id === selected)
@@ -284,6 +284,34 @@ root.addEventListener('click', async e => {
   } else if (action === 'image') {
     try { downloadImage(currentLetter) }
     catch { document.querySelector('#preview-feedback').textContent = 'Gambar gagal dibuat. Coba lagi.' }
+  } else if (action === 'read-chat') {
+    const form = button.form
+    const status = document.querySelector('#chat-status')
+    if (!form.elements.chat.value.trim()) { status.textContent = 'Tempel chat pelanggan dulu.'; return }
+    button.disabled = true
+    status.textContent = 'AI sedang membaca chat...'
+    try {
+      const { pesanan: p } = await cloud.ai({ mode: 'pesanan', chat: form.elements.chat.value, hariIni: localDay(), menu: state.menu.map(m => m.name) })
+      form.elements.customer.value = p.customer || ''
+      form.elements.address.value = p.address || ''
+      form.elements.day.value = p.day || ''
+      if (!form.elements.po.value) {
+        const last = Math.max(0, ...state.orders.map(x => Number(x.po.match(/\d+$/)?.[0] || 0)))
+        form.elements.po.value = `PO-${String(last + 1).padStart(3, '0')}`
+      }
+      const items = p.items?.length ? p.items : [{}]
+      document.querySelector('#items').innerHTML = items.map(itemRow).join('')
+      document.querySelectorAll('.item-line').forEach((row, n) => {
+        const item = items[n]
+        row.querySelector('[name=item]').value = item.name || ''
+        row.querySelector('[name=qty]').value = item.qty || ''
+        row.querySelector('[name=price]').value = item.price || state.menu.find(m => m.name === item.name)?.price || ''
+      })
+      form.elements.checked.checked = false
+      updateTotal()
+      status.textContent = 'Form terisi. Periksa semuanya, lengkapi yang kosong, lalu simpan.'
+    } catch (err) { status.textContent = err.message }
+    button.disabled = false
   } else if (action === 'ai') {
     const { poin, body, kind } = button.form.elements
     const status = document.querySelector('#ai-status')
@@ -291,7 +319,7 @@ root.addEventListener('click', async e => {
     button.disabled = true
     status.textContent = 'AI sedang menulis...'
     try {
-      body.value = await cloud.tulis(kinds[kind.value], poin.value)
+      body.value = (await cloud.ai({ jenis: kinds[kind.value], poin: poin.value })).teks
       status.textContent = 'Draf selesai. Periksa dan koreksi isi surat di bawah.'
     } catch (err) { status.textContent = err.message }
     button.disabled = false
@@ -350,7 +378,7 @@ root.addEventListener('submit', async e => {
     }
     const items = d.getAll('item').map((name, i) => ({ name: name.trim(), qty: Number(d.getAll('qty')[i]), price: Number(d.getAll('price')[i]) }))
     const order = { id: uid(), customer: text('customer'), po: text('po'), day: text('day'), address: text('address'), status: 0, dpPaid: false, items }
-    if (await save({ ...state, orders: [order, ...state.orders] })) { selected = order.id; page = 'detail'; render(true); notify('Pesanan baru tersimpan.') }
+    if (await save({ ...state, orders: [order, ...state.orders] })) { selected = order.id; page = 'detail'; render(true); notify('Pesanan baru tersimpan.'); showPreview(orderLetter(order, 2)) }
   } else if (form.id === 'letter-form') showPreview(makeLetter({ kind: kinds[text('kind')], recipient: text('recipient'), address: text('address'), subject: text('subject'), body: text('body') }))
   else if (form.id === 'business-form') {
     if (await save({ ...state, business: { name: text('name'), address: text('address'), contact: text('contact') } })) { render(true); notify('Data usaha disimpan.') }
