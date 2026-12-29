@@ -130,7 +130,7 @@ function detail() {
   return `${pageTitle(safe(o.customer), `${safe(o.po)} · Kirim ${date(o.day)}`, 'home')}<div class="inner-grid"><div class="form-stack">${panel('Status Pesanan', `<ol class="steps">${stages.map((s, i) => `<li class="${i <= o.status ? 'done' : ''}" ${i === o.status ? 'aria-current="step"' : ''}><span>${i < o.status ? '✓' : i + 1}</span>${s}</li>`).join('')}</ol>${o.status < 3 ? btn(`Ubah status ke ${stages[o.status + 1]}`, 'advance', 'arrow') : badge(o)}`)}${panel('Rincian Pesanan', `<p>${safe(o.address)}</p><ul class="plain-list">${o.items.map(i => `<li><span>${safe(i.name)} × ${i.qty}</span><strong>${rp(i.qty * i.price)}</strong></li>`).join('')}</ul><div class="total-line">Total pesanan <strong>${rp(total(o))}</strong></div>`)}</div><div class="form-stack">${panel('Pembayaran', `<ul class="plain-list"><li><span>DP 20%</span><strong>${rp(dp(o))}</strong></li><li><span>Sisa pembayaran</span><strong>${rp(balance(o))}</strong></li><li><span>Batas pelunasan</span><strong>${date(due(o))}</strong></li></ul>${o.status > 0 && o.status < 3 && !o.dpPaid ? btn('Tandai DP diterima', 'dp', '', 'secondary') : ''}${o.status > 0 && o.status < 3 ? btn('Salin pesan tagihan', 'copy', 'bill', 'secondary') : ''}`)}${panel('Dokumen Pesanan', `<div class="doc-actions">${['Surat Penawaran', 'Surat Jalan', 'Invoice', 'Kwitansi'].map((type, i) => `<button class="btn secondary" data-action="document" data-id="${i}" ${i === 3 && !o.dpPaid && o.status !== 3 ? 'disabled' : ''}>${icon('file', 18)}${type}</button>`).join('')}</div>${!o.dpPaid && o.status !== 3 ? '<p>Kwitansi tersedia setelah pembayaran dicatat.</p>' : ''}`)}</div></div>`
 }
 function letters() {
-  return `${pageTitle('Surat Instansi', 'Buat surat resmi dengan template yang bisa disesuaikan.')}<div class="form-stack">${btn('Buka Arsip Surat', 'archive', 'archive', 'secondary')}<form id="letter-form" class="form-stack">${panel('Data Surat', `<label>Jenis surat<select name="kind">${kinds.map((k, i) => `<option value="${i}">${k}</option>`).join('')}</select></label><div class="two">${field('Nama instansi', 'recipient', 'required maxlength="120" placeholder="Contoh: SD Bina Harapan"')}${field('Alamat instansi', 'address', 'required maxlength="250" placeholder="Tulis alamat instansi"')}</div>${field('Perihal', 'subject', `required maxlength="150" value="${kinds[0]}"`)}<label>Isi surat<textarea name="body" required maxlength="5000" rows="9">${templates[0]}</textarea></label><button class="btn primary" type="submit">${icon('file', 19)} Pratinjau Surat</button>`)}</form></div>`
+  return `${pageTitle('Surat Instansi', 'Buat surat resmi dengan template yang bisa disesuaikan.')}<div class="form-stack">${btn('Buka Arsip Surat', 'archive', 'archive', 'secondary')}<form id="letter-form" class="form-stack">${panel('Data Surat', `<label>Jenis surat<select name="kind">${kinds.map((k, i) => `<option value="${i}">${k}</option>`).join('')}</select></label><div class="two">${field('Nama instansi', 'recipient', 'required maxlength="120" placeholder="Contoh: SD Bina Harapan"')}${field('Alamat instansi', 'address', 'required maxlength="250" placeholder="Tulis alamat instansi"')}</div>${field('Perihal', 'subject', `required maxlength="150" value="${kinds[0]}"`)}<label>Poin surat untuk AI<textarea name="poin" maxlength="600" rows="3" placeholder="Contoh: tawarkan snack box untuk acara wisuda bulan Februari, sopan dan singkat"></textarea></label><button type="button" class="btn secondary" data-action="ai">✨ Tulis dengan AI</button><p id="ai-status" role="status">Jangan tulis data pribadi. Periksa hasilnya sebelum disimpan.</p><label>Isi surat<textarea name="body" required maxlength="5000" rows="9">${templates[0]}</textarea></label><button class="btn primary" type="submit">${icon('file', 19)} Pratinjau Surat</button>`)}</form></div>`
 }
 function archiveList(query = '') {
   const list = state.letters.filter(l => `${l.kind} ${l.subject} ${l.recipient}`.toLocaleLowerCase('id').includes(query.trim().toLocaleLowerCase('id')))
@@ -284,6 +284,17 @@ root.addEventListener('click', async e => {
   } else if (action === 'image') {
     try { downloadImage(currentLetter) }
     catch { document.querySelector('#preview-feedback').textContent = 'Gambar gagal dibuat. Coba lagi.' }
+  } else if (action === 'ai') {
+    const { poin, body, kind } = button.form.elements
+    const status = document.querySelector('#ai-status')
+    if (!poin.value.trim()) { status.textContent = 'Isi poin suratnya dulu.'; poin.focus(); return }
+    button.disabled = true
+    status.textContent = 'AI sedang menulis...'
+    try {
+      body.value = await cloud.tulis(kinds[kind.value], poin.value)
+      status.textContent = 'Draf selesai. Periksa dan koreksi isi surat di bawah.'
+    } catch (err) { status.textContent = err.message }
+    button.disabled = false
   } else if (action === 'add-item') {
     const items = document.querySelector('#items')
     items.insertAdjacentHTML('beforeend', itemRow())
