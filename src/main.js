@@ -1,0 +1,15 @@
+// Titik masuk aplikasi: siapkan simpan data, pasang peristiwa, buka sesi.
+import { configureStore } from './store.js'
+import { bindEvents } from './app.js'
+import { refreshAfterExternalChange, showLogin, startApp } from './session.js'
+import { notify } from './ui/toast.js'
+
+configureStore({
+  onConflict: refreshAfterExternalChange,
+  onSessionExpired: () => showLogin('Sesi berakhir. Silakan masuk lagi.'),
+  onSaveError: () =>
+    notify('Data gagal disimpan. Periksa koneksi internet lalu coba lagi.', true),
+})
+
+bindEvents()
+startApp()

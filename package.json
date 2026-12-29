@@ -1,0 +1,16 @@
+{
+  "name": "akiki-pratama-catering",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Administrasi katering: pesanan, surat, dan invoice.",
+  "type": "module",
+  "scripts": {
+    "build": "tailwindcss -i ./src/styles.css -o ./assets/app.css --minify",
+    "dev": "tailwindcss -i ./src/styles.css -o ./assets/app.css --watch",
+    "check": "node --check src/main.js && node --check src/app.js"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.11",
+    "tailwindcss": "^4.1.11"
+  }
+}

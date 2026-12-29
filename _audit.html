@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audit harness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" />
+    <link rel="stylesheet" href="./assets/app.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { setState } from './src/store.js'
+      import { navigate } from './src/router.js'
+      import { buildOrderLetter, letterPreview } from './src/documents/letter.js'
+      import { localDay } from './src/lib/format.js'
+
+      const state = {
+        business: { name: 'Akiki Pratama Catering', address: 'Jl. Melati Contoh No. 8, Kota Rasa', contact: 'dapur@example.com', city: 'Kota Rasa', signer: 'Akiki Pratama', role: 'Pemilik', bank: 'BCA 123456 a.n. Akiki Pratama' },
+        menu: [{ name: 'Nasi Kotak Ayam Rempah', price: 35000 }, { name: 'Paket Prasmanan', price: 65000 }, { name: 'Kotak Kudapan', price: 20000 }],
+        orders: [
+          { id: 'o1', customer: 'PT Nusantara Jaya', po: 'PO-024', address: 'Gedung Contoh, Lantai 2', day: localDay(2), status: 1, dpPaid: true, items: [{ name: 'Nasi Kotak Ayam Rempah', qty: 100, price: 35000 }] },
+          { id: 'o2', customer: 'SD Bina Harapan', po: 'PO-023', address: 'Aula Sekolah Contoh', day: localDay(), status: 2, dpPaid: true, items: [{ name: 'Kotak Kudapan', qty: 90, price: 20000 }] },
+          { id: 'o3', customer: 'Kantor Kelurahan Sukamaju', po: 'PO-022', address: 'Kantor Kelurahan Contoh', day: localDay(5), status: 0, dpPaid: false, items: [{ name: 'Paket Prasmanan', qty: 40, price: 65000 }] },
+        ],
+        letters: [{ id: 'l1', no: '001/SPW/AP/XII/2026', kind: 'Penawaran Kerja Sama', subject: 'Penawaran Kerja Sama', recipient: 'SD Bina Harapan', address: 'Aula Sekolah Contoh', day: localDay(-4), body: 'Dengan hormat,\n\nKami menawarkan kerja sama penyediaan katering.', sender: { name: 'Akiki Pratama Catering', address: 'Jl. Melati Contoh No. 8', contact: 'dapur@example.com' } }],
+      }
+      setState(state)
+      const page = new URLSearchParams(location.search).get('page') || 'home'
+      if (page === 'preview' || page === 'archived') {
+        navigate('detail', { orderId: 'o2' })
+        const letter = page === 'archived' ? state.letters[0] : buildOrderLetter(state, state.orders[1], 2, { no: '001/INV/AP/XII/2026', day: localDay() })
+        const dialog = document.querySelector('#preview')
+        dialog.innerHTML = letterPreview({ letter, archived: page === 'archived' })
+        dialog.showModal()
+      } else {
+        navigate(page, { orderId: 'o1' })
+      }
+    </script>
+  </body>
+</html>
