@@ -132,6 +132,19 @@
     @apply bg-secondary font-bold;
   }
 
+  /* Latar halaman masuk: kertas kotak-kotak, titik, dan bentuk tebal. */
+  .login-grid {
+    background-image:
+      linear-gradient(to right, rgb(17 17 17 / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(17 17 17 / 0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .brutal-dots {
+    background-image: radial-gradient(var(--foreground) 1.5px, transparent 1.5px);
+    background-size: 11px 11px;
+  }
+
   /* Garis miring kuning di tepi kepala aplikasi (neo-brutalism). */
   .brutal-stripes {
     background-image: repeating-linear-gradient(
