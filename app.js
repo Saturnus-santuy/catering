@@ -271,11 +271,11 @@ function detail() {
   return `${pageTitle(safe(o.customer), `${safe(o.po)} · Kirim ${date(o.day)}`, "home")}<div class="inner-grid"><div class="form-stack">${panel("Status Pesanan", `<ol class="steps">${stages.map((s, i) => `<li class="${i <= o.status ? "done" : ""}" ${i === o.status ? 'aria-current="step"' : ""}><span>${i < o.status ? "✓" : i + 1}</span>${s}</li>`).join("")}</ol>${o.status < 3 ? btn(`Ubah status ke ${stages[o.status + 1]}`, "advance", "arrow") : badge(o)}`)}${panel("Rincian Pesanan", `<p>${safe(o.address)}</p><ul class="plain-list">${o.items.map((i) => `<li><span>${safe(i.name)} × ${i.qty}</span><strong>${rp(i.qty * i.price)}</strong></li>`).join("")}</ul><div class="total-line">Total pesanan <strong>${rp(total(o))}</strong></div>`)}</div><div class="form-stack">${panel("Pembayaran", `<ul class="plain-list"><li><span>DP 20%</span><strong>${rp(dp(o))}</strong></li><li><span>Sisa pembayaran</span><strong>${rp(balance(o))}</strong></li><li><span>Batas pelunasan</span><strong>${date(due(o))}</strong></li></ul>${o.status > 0 && o.status < 3 && !o.dpPaid ? btn("Tandai DP diterima", "dp", "", "secondary") : ""}${o.status > 0 && o.status < 3 ? btn("Salin pesan tagihan", "copy", "bill", "secondary") : ""}`)}${panel("Dokumen Pesanan", `<div class="doc-actions">${["Surat Penawaran", "Surat Jalan", "Invoice", "Kwitansi"].map((type, i) => `<button class="btn secondary" data-action="document" data-id="${i}" ${i === 3 && !o.dpPaid && o.status !== 3 ? "disabled" : ""}>${icon("file", 18)}${type}</button>`).join("")}</div>${!o.dpPaid && o.status !== 3 ? "<p>Kwitansi tersedia setelah pembayaran dicatat.</p>" : ""}`)}</div></div>`;
 }
 function letters() {
-  return `${pageTitle("Surat Instansi", "Buat surat resmi dengan template yang bisa disesuaikan.")}<div class="form-stack">${btn("Buka Arsip Surat", "archive", "archive", "secondary")}<form id="letter-form" class="form-stack">${panel("Data Surat", `<label>Jenis surat<select name="kind">${kinds.map((k, i) => `<option value="${i}">${k}</option>`).join("")}</select></label><div class="two">${field("Nama instansi", "recipient", 'required maxlength="120" placeholder="Contoh: SD Bina Harapan"')}${field("Alamat instansi", "address", 'required maxlength="250" placeholder="Tulis alamat instansi"')}</div>${field("Perihal", "subject", `required maxlength="150" value="${kinds[0]}"`)}<label>Poin surat untuk AI<textarea name="poin" maxlength="600" rows="3" placeholder="Contoh: tawarkan snack box untuk acara wisuda bulan Februari, sopan dan singkat"></textarea></label><button type="button" class="btn secondary" data-action="ai">✨ Tulis dengan AI</button><p id="ai-status" role="status">Jangan tulis data pribadi. Periksa hasilnya sebelum disimpan.</p><label>Isi surat<textarea name="body" required maxlength="5000" rows="9">${templates[0]}</textarea></label><button class="btn primary" type="submit">${icon("file", 19)} Pratinjau Surat</button>`)}</form></div>`;
+  return `${pageTitle("Surat Instansi", "Buat surat resmi dengan template yang bisa disesuaikan.")}<div class="form-stack">${btn("Riwayat Surat Keluar", "archive", "archive", "secondary")}${panel("Buat Invoice (dengan tabel barang)", state.orders.length ? `<p>Pilih pesanan:</p><div class="doc-actions">${state.orders.map((o) => `<button type="button" class="btn secondary" data-action="invoice-of" data-id="${safe(o.id)}">${safe(o.customer)} · ${safe(o.po)}</button>`).join("")}</div>` : `<p>Belum ada pesanan. Masukkan barangnya dulu.</p>${btn("Buat Pesanan", "new", "plus", "secondary")}`)}<form id="letter-form" class="form-stack">${panel("Data Surat", `<label>Jenis surat<select name="kind">${kinds.map((k, i) => `<option value="${i}">${k}</option>`).join("")}</select></label><div class="two">${field("Nama instansi", "recipient", 'required maxlength="120" placeholder="Contoh: SD Bina Harapan"')}${field("Alamat instansi", "address", 'required maxlength="250" placeholder="Tulis alamat instansi"')}</div>${field("Perihal", "subject", `required maxlength="150" value="${kinds[0]}"`)}<label>Poin surat untuk AI<textarea name="poin" maxlength="600" rows="3" placeholder="Contoh: tawarkan snack box untuk acara wisuda bulan Februari, sopan dan singkat"></textarea></label><button type="button" class="btn secondary" data-action="ai">✨ Tulis dengan AI</button><p id="ai-status" role="status">Jangan tulis data pribadi. Periksa hasilnya sebelum disimpan.</p><label>Isi surat<textarea name="body" required maxlength="5000" rows="9">${templates[0]}</textarea></label><button class="btn primary" type="submit">${icon("file", 19)} Pratinjau Surat</button>`)}</form></div>`;
 }
 function archiveList(query = "") {
   const list = state.letters.filter((l) =>
-    `${l.kind} ${l.subject} ${l.recipient}`
+    `${l.no || ""} ${l.kind} ${l.subject} ${l.recipient}`
       .toLocaleLowerCase("id")
       .includes(query.trim().toLocaleLowerCase("id")),
   );
@@ -283,21 +283,21 @@ function archiveList(query = "") {
     ? list
         .map(
           (l) =>
-            `<button class="order-row archive-row" data-action="archived" data-id="${safe(l.id)}"><span class="tile rose">${icon("file")}</span><span class="order-name"><strong>${safe(l.subject)}</strong><small>${safe(l.recipient)} · ${date(l.day)}</small></span>${icon("chevron", 18)}</button>`,
+            `<button class="order-row archive-row" data-action="archived" data-id="${safe(l.id)}"><span class="tile rose">${icon("file")}</span><span class="order-name"><strong>${safe(l.subject)}</strong><small>${l.no ? `${safe(l.no)} · ` : ""}${safe(l.recipient)} · ${date(l.day)}</small></span>${icon("chevron", 18)}</button>`,
         )
         .join("")
     : empty(
-        query.trim() ? "Surat tidak ditemukan" : "Arsip masih kosong",
+        query.trim() ? "Surat tidak ditemukan" : "Belum ada surat keluar",
         query.trim()
           ? "Coba kata kunci yang berbeda."
-          : "Surat yang Anda simpan akan muncul di sini.",
+          : "Surat dan invoice yang dibuat akan muncul di sini.",
       );
 }
 function archive() {
-  return `${pageTitle("Arsip Surat", "Temukan kembali surat dan dokumen yang sudah disimpan.", "letters")}<section class="panel form-panel"><label>Cari surat<input type="search" id="archive-search" placeholder="Cari perihal, jenis, atau instansi"></label><div id="archive-results" aria-live="polite">${archiveList()}</div></section>`;
+  return `${pageTitle("Riwayat Surat Keluar", "Semua surat dan invoice yang pernah dibuat.", "letters")}<section class="panel form-panel"><label>Cari surat<input type="search" id="archive-search" placeholder="Cari nomor, jenis, atau instansi"></label><div id="archive-results" aria-live="polite">${archiveList()}</div></section>`;
 }
 function settings() {
-  return `${pageTitle("Pengaturan", "Kelola data usaha, menu, dan cadangan Anda.")}${btn("Keluar dari akun", "logout", "", "secondary")}<div class="inner-grid"><form id="business-form" class="form-stack">${panel("Data Usaha", `${field("Nama katering", "name", `required maxlength="80" value="${safe(state.business.name)}"`)}${field("Alamat usaha", "address", `required maxlength="250" value="${safe(state.business.address)}"`)}${field("Kontak usaha", "contact", `required maxlength="120" value="${safe(state.business.contact)}"`)}${field("Kota (untuk tanggal surat)", "city", `maxlength="60" value="${safe(state.business.city)}"`)}${field("Nama penanda tangan", "signer", `maxlength="80" value="${safe(state.business.signer)}"`)}${field("Jabatan", "role", `maxlength="60" value="${safe(state.business.role)}"`)}<button class="btn primary">Simpan Data Usaha</button>`)}</form><div class="form-stack">${panel("Menu dan Harga", `<ul class="plain-list">${state.menu.map((i, n) => `<li><span>${safe(i.name)}<small>${rp(i.price)}</small></span><button type="button" class="btn text-btn" data-action="edit-menu" data-id="${n}">Edit</button></li>`).join("")}</ul><form id="menu-form" class="form-stack"><input type="hidden" name="index" value="">${field("Nama menu", "name", 'required maxlength="100"')}${field("Harga per porsi (Rp)", "price", 'type="number" min="0" max="100000000" required')}<button class="btn primary">Simpan Menu</button></form>`)}${panel("Cadangan Data", `<p>Data tersimpan online di akun Anda. Unduh salinan pesanan, arsip surat, dan pengaturan untuk cadangan.</p>${btn("Unduh Cadangan", "backup", "download", "secondary")}`)}</div></div>`;
+  return `${pageTitle("Pengaturan", "Kelola data usaha, menu, dan cadangan Anda.")}${btn("Keluar dari akun", "logout", "", "secondary")}<div class="inner-grid"><form id="business-form" class="form-stack">${panel("Data Usaha", `${field("Nama katering", "name", `required maxlength="80" value="${safe(state.business.name)}"`)}${field("Alamat usaha", "address", `required maxlength="250" value="${safe(state.business.address)}"`)}${field("Kontak usaha", "contact", `required maxlength="120" value="${safe(state.business.contact)}"`)}${field("Kota (untuk tanggal surat)", "city", `maxlength="60" value="${safe(state.business.city)}"`)}${field("Nama penanda tangan", "signer", `maxlength="80" value="${safe(state.business.signer)}"`)}${field("Jabatan", "role", `maxlength="60" value="${safe(state.business.role)}"`)}${field("Rekening untuk invoice", "bank", `maxlength="120" placeholder="BCA 123456 a.n. Nama" value="${safe(state.business.bank)}"`)}<button class="btn primary">Simpan Data Usaha</button>`)}</form><div class="form-stack">${panel("Menu dan Harga", `<ul class="plain-list">${state.menu.map((i, n) => `<li><span>${safe(i.name)}<small>${rp(i.price)}</small></span><button type="button" class="btn text-btn" data-action="edit-menu" data-id="${n}">Edit</button></li>`).join("")}</ul><form id="menu-form" class="form-stack"><input type="hidden" name="index" value="">${field("Nama menu", "name", 'required maxlength="100"')}${field("Harga per porsi (Rp)", "price", 'type="number" min="0" max="100000000" required')}<button class="btn primary">Simpan Menu</button></form>`)}${panel("Cadangan Data", `<p>Data tersimpan online di akun Anda. Unduh salinan pesanan, arsip surat, dan pengaturan untuk cadangan.</p>${btn("Unduh Cadangan", "backup", "download", "secondary")}`)}</div></div>`;
 }
 function render(moveFocus = false) {
   const tabs = [
@@ -340,6 +340,8 @@ const cells = (l) => {
     ),
   ];
 };
+const toLabel = (l) =>
+  l.kind === "Invoice" && l.rows ? "Ditagihkan kepada:" : "Kepada Yth.";
 const place = (l) =>
   `${l.sender.city ? `${l.sender.city}, ` : ""}${date(l.day, false)}`;
 const signers = (l) => [
@@ -365,7 +367,7 @@ function showPreview(letter) {
           "",
         )}</table></div>${letter.summary.map(([a, b]) => `<p class="doc-sum"><span>${a}</span><strong>${b}</strong></p>`).join("")}`
     : "";
-  dialog.innerHTML = `<div class="dialog-head"><h2 id="preview-title">Pratinjau Surat</h2><button class="icon-btn" data-action="close-preview" aria-label="Tutup pratinjau">${icon("close")}</button></div><article class="paper"><header class="kop"><img src="${brandLogo}" alt=""><div><strong>${safe(letter.sender.name)}</strong><p>${safe(letter.sender.address)}<br>${safe(letter.sender.contact)}</p></div></header><p class="doc-date">${safe(place(letter))}</p><h3>${safe(letter.subject)}</h3>${letter.no ? `<p>Nomor: ${safe(letter.no)}</p>` : ""}<p>Kepada Yth. ${safe(letter.recipient)}<br>${safe(letter.address)}</p><p class="letter-body">${safe(letter.body)}</p>${table}${letter.note ? `<p class="letter-body">${safe(letter.note)}</p>` : ""}<div class="signs">${signers(
+  dialog.innerHTML = `<div class="dialog-head"><h2 id="preview-title">Pratinjau Surat</h2><button class="icon-btn" data-action="close-preview" aria-label="Tutup pratinjau">${icon("close")}</button></div><article class="paper"><header class="kop"><img src="${brandLogo}" alt=""><div><strong>${safe(letter.sender.name)}</strong><p>${safe(letter.sender.address)}<br>${safe(letter.sender.contact)}</p></div></header><p class="doc-date">${safe(place(letter))}</p><h3>${safe(letter.subject)}</h3>${letter.no ? `<p>Nomor: ${safe(letter.no)}</p>` : ""}<p>${toLabel(letter)} ${safe(letter.recipient)}<br>${safe(letter.address)}</p><p class="letter-body">${safe(letter.body)}</p>${table}${letter.note ? `<p class="letter-body">${safe(letter.note)}</p>` : ""}<div class="signs">${signers(
     letter,
   )
     .map(
@@ -439,6 +441,11 @@ function orderLetter(o, n, meta) {
     `Batas pelunasan: ${date(due(o))}.`,
     "Terima kasih.",
   ][n];
+  const bill = n === 2 && {
+    subject: "INVOICE",
+    body: `Nomor PO: ${o.po}\nTanggal kirim: ${date(o.day)}`,
+    note: `${state.business.bank ? `Pembayaran transfer ke: ${state.business.bank}\n` : ""}Batas pelunasan: ${date(due(o))}.`,
+  };
   return {
     ...makeLetter({
       kind,
@@ -450,6 +457,7 @@ function orderLetter(o, n, meta) {
       summary,
       note,
     }),
+    ...bill,
     ...meta,
   };
 }
@@ -469,7 +477,22 @@ async function openDoc(o, n) {
     )
       return;
   }
-  showPreview(orderLetter(o, n, meta));
+  const order = state.orders.find((i) => i.id === o.id);
+  const id = `${order.id}-${n}${n === 3 && order.status === 3 ? "-lunas" : ""}`;
+  const letter = { ...orderLetter(order, n, meta), id };
+  const old = state.letters.find((l) => l.id === id);
+  const content = (l) =>
+    JSON.stringify([l.body, l.rows, l.summary, l.note, l.sender]);
+  if (!old || content(old) !== content(letter)) {
+    if (
+      !(await save({
+        ...state,
+        letters: [letter, ...state.letters.filter((l) => l.id !== id)],
+      }))
+    )
+      return;
+  }
+  showPreview(letter);
 }
 function download(file, name) {
   const url = URL.createObjectURL(file);
@@ -547,7 +570,7 @@ async function downloadImage(l) {
     write(l.subject, 28, true);
     if (l.no) write(`Nomor: ${l.no}`, 21);
     y += 14;
-    write(`Kepada Yth. ${l.recipient}\n${l.address}`);
+    write(`${toLabel(l)} ${l.recipient}\n${l.address}`);
     y += 14;
     write(l.body);
     y += 14;
@@ -612,7 +635,7 @@ async function downloadImage(l) {
     if (blob)
       download(
         blob,
-        `${l.subject.replace(/[^\p{L}\p{N}-]+/gu, "-").slice(0, 90)}.png`,
+        `${`${l.subject} ${l.no || ""}`.replace(/[^\p{L}\p{N}-]+/gu, "-").slice(0, 90)}.png`,
       );
     if (feedback)
       feedback.textContent = blob
@@ -653,6 +676,11 @@ root.addEventListener("click", async (e) => {
     render(true);
     return;
   }
+  if (action === "invoice-of")
+    return openDoc(
+      state.orders.find((i) => i.id === id),
+      2,
+    );
   const o = state.orders.find((i) => i.id === selected);
   if (["filter", "all", "recent"].includes(action)) {
     filter = id || action;
@@ -921,6 +949,7 @@ root.addEventListener("submit", async (e) => {
           city: text("city"),
           signer: text("signer"),
           role: text("role"),
+          bank: text("bank"),
         },
       })
     ) {
