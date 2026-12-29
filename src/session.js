@@ -4,6 +4,7 @@ import { blankData } from './data/config.js'
 import { firstData, forgetLegacyData, setState } from './store.js'
 import { navigate, view } from './router.js'
 import { notify } from './ui/toast.js'
+import { loadingScreen } from './ui/loading.js'
 
 export const showLogin = (message = '') => {
   view.message = message
@@ -13,8 +14,7 @@ export const showLogin = (message = '') => {
 const root = () => document.querySelector('#root')
 
 const showLoading = () => {
-  root().innerHTML =
-    '<p class="mx-auto max-w-6xl px-4 pt-12 text-sm text-muted-foreground">Memuat data...</p>'
+  root().innerHTML = loadingScreen('Memuat data')
 }
 
 const showLoadError = () => {

@@ -6,9 +6,11 @@ export const notify = (message, isError = false) => {
   if (!toast) return
   toast.textContent = message
   toast.hidden = false
+  const base =
+    'toast-in fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md border-2 border-foreground px-4 py-3 text-sm font-bold shadow-[4px_4px_0_0_#111]'
   toast.className = isError
-    ? 'toast-in fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md border-2 border-foreground bg-destructive px-4 py-3 text-sm font-bold text-destructive-foreground shadow-[4px_4px_0_0_#111]'
-    : 'toast-in fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md border-2 border-foreground bg-secondary px-4 py-3 text-sm font-bold text-foreground shadow-[4px_4px_0_0_#111]'
+    ? `${base} bg-destructive text-destructive-foreground`
+    : `${base} bg-secondary text-foreground`
   clearTimeout(timer)
   timer = setTimeout(() => {
     toast.hidden = true

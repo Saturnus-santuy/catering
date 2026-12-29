@@ -239,6 +239,85 @@
     animation: rise 0.35s cubic-bezier(0.22, 0.68, 0.32, 1) both;
   }
 
+  /* Layar tunggu saat aplikasi siap atau data dimuat. */
+  @keyframes boot-float {
+    50% {
+      transform: translateY(-7px) rotate(-2deg);
+    }
+  }
+
+  @keyframes boot-bar {
+    0%,
+    100% {
+      transform: scaleY(0.3);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes boot-dots {
+    0%,
+    60%,
+    100% {
+      opacity: 0.2;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+
+  .boot-screen {
+    @apply fixed inset-0 z-40 flex flex-col items-center justify-center gap-7 bg-background px-6 text-center;
+  }
+
+  .boot-plate {
+    @apply border-[3px] border-foreground bg-card px-6 py-4 shadow-[6px_6px_0_0_#111];
+    animation: boot-float 2.6s ease-in-out infinite;
+  }
+
+  .boot-logo {
+    @apply h-12 w-auto max-w-[168px] object-contain;
+  }
+
+  .boot-bars {
+    @apply flex h-12 items-end gap-2;
+  }
+
+  .boot-bar {
+    @apply block h-full w-3.5 border-2 border-foreground bg-secondary;
+    animation: boot-bar 0.9s ease-in-out infinite;
+    transform-origin: bottom;
+  }
+
+  .boot-bar:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .boot-bar:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  .boot-bar:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+
+  .boot-label {
+    @apply text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground;
+  }
+
+  .boot-dots span {
+    animation: boot-dots 1.4s ease-in-out infinite;
+  }
+
+  .boot-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .boot-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
   .lift {
     transition:
       transform 0.16s ease,

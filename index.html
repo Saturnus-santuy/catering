@@ -25,7 +25,20 @@
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Layar tunggu: tampil sebelum JavaScript selesai dimuat. -->
+      <div class="boot-screen" role="status" aria-live="polite">
+        <span class="boot-plate">
+          <img class="boot-logo" src="./assets/logo.webp" alt="" width="700" height="304" />
+        </span>
+        <span class="boot-bars" aria-hidden="true">
+          <span class="boot-bar"></span><span class="boot-bar"></span><span class="boot-bar"></span><span class="boot-bar"></span>
+        </span>
+        <p class="boot-label">
+          Menyiapkan aplikasi<span class="boot-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+        </p>
+      </div>
+    </div>
     <noscript>Aktifkan JavaScript untuk menggunakan Administrasi Katering.</noscript>
   </body>
 </html>
