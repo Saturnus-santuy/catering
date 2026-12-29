@@ -8,12 +8,16 @@ import {
   recipientLabel,
 } from './letter.js'
 
-const INK = '#30221c'
-const ACCENT = '#9e202b'
-const TABLE_LINE = '#8a7a6a'
-const TABLE_HEAD = '#f3e3c3'
-const PAPER = '#fffcf6'
+const INK = '#111111'
+const ACCENT = '#a30f1f'
+const TABLE_HEAD = '#ffd43b'
+const PAPER = '#ffffff'
 const PAGE_WIDTH = 1000
+const MARGIN = 70
+const CONTENT = PAGE_WIDTH - MARGIN * 2
+const CELL_PAD = 12
+const LINE_HEIGHT = 1.5
+const WORK_HEIGHT = 6000
 
 const loadLogo = async () => {
   const logo = new Image()
@@ -24,16 +28,18 @@ const loadLogo = async () => {
 
 export const downloadLetterImage = async (letter) => {
   const logo = await loadLogo()
-  const canvas = document.createElement('canvas')
-  canvas.width = PAGE_WIDTH
-  let context = canvas.getContext('2d')
+  const work = document.createElement('canvas')
+  work.width = PAGE_WIDTH
+  work.height = WORK_HEIGHT
+  const context = work.getContext('2d')
   if (!context) throw Error('Kanvas tidak tersedia.')
 
   context.textBaseline = 'top'
   context.textAlign = 'left'
+  context.lineWidth = 2
 
   const setFont = (size, bold) => {
-    context.font = `${bold ? 'bold ' : ''}${size}px Arial`
+    context.font = `${bold ? 'bold ' : ''}${size}px Arial, sans-serif`
     context.fillStyle = INK
   }
 
@@ -60,97 +66,156 @@ export const downloadLetterImage = async (letter) => {
       })
 
   const paint = () => {
-    let y = 50
-    const write = (text, size = 22, bold = false, x = 70, width = 860) => {
+    let y = MARGIN
+
+    // Tulis teks berbaris. Mengembalikan posisi bawah teks.
+    const text = (value, size = 20, bold = false, x = MARGIN, width = CONTENT) => {
       setFont(size, bold)
-      for (const line of wrap(text, width)) {
-        context.fillText(line, x, y)
-        y += size + 10
+      let top = y
+      for (const line of wrap(value, width)) {
+        context.fillText(line, x, top)
+        top += Math.round(size * LINE_HEIGHT)
       }
+      y = top
+      return y
     }
 
-    const logoWidth = logo.naturalWidth ? Math.min(140, (110 * logo.naturalWidth) / logo.naturalHeight) : 0
-    if (logoWidth) {
-      context.drawImage(logo, 70, y, logoWidth, (logoWidth * logo.naturalHeight) / logo.naturalWidth)
+    const rule = (thickness = 4, color = ACCENT) => {
+      context.fillStyle = color
+      context.fillRect(MARGIN, y, CONTENT, thickness)
+      y += thickness
     }
-    write(letter.sender.name, 34, true, 230, 700)
-    write(`${letter.sender.address}\n${letter.sender.contact}`, 19, false, 230, 700)
-    y = Math.max(y, 170)
 
-    context.fillStyle = ACCENT
-    context.fillRect(70, y, 860, 4)
-    y += 28
+    // Kop surat: logo di kiri, nama usaha di kanan.
+    const logoHeight = 86
+    const logoWidth = logo.naturalWidth
+      ? Math.min(150, (logoHeight * logo.naturalWidth) / logo.naturalHeight)
+      : 0
+    if (logoWidth) context.drawImage(logo, MARGIN, y, logoWidth, logoHeight)
+    const headerX = MARGIN + (logoWidth ? logoWidth + 24 : 0)
+    const headerWidth = CONTENT - (headerX - MARGIN)
+    const headerTop = y
+    y = headerTop
+    text(letter.sender.name, 32, true, headerX, headerWidth)
+    y += 6
+    text(`${letter.sender.address}\n${letter.sender.contact}`, 18, false, headerX, headerWidth)
+    y = Math.max(y, headerTop + logoHeight) + 26
 
+    rule(4)
+    y += 24
+
+    // Tanggal rata kanan.
+    setFont(20, false)
     context.textAlign = 'right'
-    write(letterPlaceAndDate(letter), 21, false, 930)
+    context.fillText(letterPlaceAndDate(letter), PAGE_WIDTH - MARGIN, y)
     context.textAlign = 'left'
+    y += 44
 
-    write(letter.subject, 28, true)
-    if (letter.no) write(`Nomor: ${letter.no}`, 21)
-    y += 14
-    write(`${recipientLabel(letter)} ${letter.recipient}\n${letter.address}`)
-    y += 14
-    write(letter.body)
-    y += 14
+    text(letter.subject, 28, true)
+    if (letter.no) text(`Nomor: ${letter.no}`, 20)
+    y += 22
 
-    if (letter.rows) {
+    text(`${recipientLabel(letter)} ${letter.recipient}`, 20)
+    if (letter.address) text(letter.address, 20)
+    y += 22
+
+    if (letter.body) {
+      text(letter.body, 20)
+      y += 22
+    }
+
+    if (letter.rows?.length) {
       const rows = letterTableRows(letter)
-      const columns = rows[0].length === 5 ? [60, 360, 130, 150, 160] : [70, 600, 190]
-      for (const [rowIndex, row] of rows.entries()) {
-        setFont(19, rowIndex === 0)
-        const lines = row.map((cell, column) => wrap(cell, columns[column] - 16))
-        const height = Math.max(...lines.map((cellLines) => cellLines.length)) * 26 + 14
-        if (rowIndex === 0) {
+      const [header, ...body] = rows
+      const columns =
+        header.length === 5 ? [60, 350, 130, 150, 170] : [70, 600, 190]
+      const alignRight = (column) => column >= 2
+
+      body.unshift(header)
+      body.forEach((row, rowIndex) => {
+        const isHead = rowIndex === 0
+        setFont(19, isHead)
+        const lines = row.map((cell, column) => wrap(cell, columns[column] - CELL_PAD * 2))
+        const rowHeight = Math.max(...lines.map((cellLines) => cellLines.length)) * 27 + 18
+        if (isHead) {
           context.fillStyle = TABLE_HEAD
-          context.fillRect(70, y, 860, height)
-          setFont(19, true)
+          context.fillRect(MARGIN, y, CONTENT, rowHeight)
         }
-        let x = 70
-        context.strokeStyle = TABLE_LINE
+        let x = MARGIN
+        context.strokeStyle = INK
         lines.forEach((cellLines, column) => {
-          context.strokeRect(x, y, columns[column], height)
-          cellLines.forEach((text, line) => context.fillText(text, x + 8, y + 9 + line * 26))
+          context.strokeRect(x, y, columns[column], rowHeight)
+          const right = alignRight(column)
+          context.textAlign = right ? 'right' : 'left'
+          setFont(19, isHead)
+          const textX = right ? x + columns[column] - CELL_PAD : x + CELL_PAD
+          cellLines.forEach((line, index) =>
+            context.fillText(line, textX, y + 11 + index * 27),
+          )
           x += columns[column]
         })
-        y += height
-      }
-      y += 14
-      for (const [label, value] of letter.summary) {
-        setFont(21, true)
-        context.fillText(label, 540, y)
-        context.textAlign = 'right'
-        context.fillText(value, 930, y)
         context.textAlign = 'left'
-        y += 32
+        y += rowHeight
+      })
+
+      if (letter.summary?.length) {
+        const boxWidth = 430
+        const boxX = PAGE_WIDTH - MARGIN - boxWidth
+        const rowHeight = 42
+        y += 22
+        letter.summary.forEach(([label, value], index) => {
+          const last = index === letter.summary.length - 1
+          if (last) {
+            context.fillStyle = TABLE_HEAD
+            context.fillRect(boxX, y, boxWidth, rowHeight)
+          }
+          context.strokeStyle = INK
+          context.strokeRect(boxX, y, boxWidth, rowHeight)
+          context.textAlign = 'left'
+          setFont(20, last)
+          context.fillText(label, boxX + CELL_PAD, y + 12)
+          context.textAlign = 'right'
+          context.fillText(value, boxX + boxWidth - CELL_PAD, y + 12)
+          context.textAlign = 'left'
+          y += rowHeight
+        })
       }
+      y += 22
     }
 
     if (letter.note) {
-      y += 14
-      write(letter.note)
+      text(letter.note, 19)
+      y += 16
     }
-    y += 40
 
+    // Tanda tangan: penerima di kiri bila ada, pengirim di kanan.
+    const signers = letterSigners(letter)
+    y += 46
     const signatureTop = y
+    const signatureWidth = 300
     let bottom = y
-    letterSigners(letter)
-      .reverse()
-      .forEach(([title, name, role], index) => {
-        y = signatureTop
-        const x = index ? 70 : 620
-        write(title, 22, false, x, 310)
-        y += 90
-        write(name, 22, true, x, 310)
-        write(role, 19, false, x, 310)
-        bottom = Math.max(bottom, y)
-      })
-    return bottom + 60
+    signers.forEach(([title, name, role], index) => {
+      const x = signers.length > 1 && index === 0 ? MARGIN : PAGE_WIDTH - MARGIN - signatureWidth
+      y = signatureTop
+      text(title, 20, false, x, signatureWidth)
+      y += 92
+      text(name, 20, true, x, signatureWidth)
+      text(role, 18, false, x, signatureWidth)
+      bottom = Math.max(bottom, y)
+    })
+
+    return Math.max(bottom, signatureTop) + MARGIN
   }
 
-  canvas.height = Math.max(1000, paint())
-  context.fillStyle = PAPER
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  paint()
+  const height = paint()
+  const canvas = document.createElement('canvas')
+  canvas.width = PAGE_WIDTH
+  canvas.height = Math.max(MARGIN * 2 + 200, Math.ceil(height))
+  const output = canvas.getContext('2d')
+  if (!output) throw Error('Kanvas tidak tersedia.')
+  output.fillStyle = PAPER
+  output.fillRect(0, 0, canvas.width, canvas.height)
+  output.drawImage(work, 0, 0)
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) throw Error('Gambar gagal dibuat.')

@@ -110,40 +110,72 @@ export const letterSigners = (letter) => [
   ['Hormat kami,', letter.sender.signer || '(........................)', letter.sender.role || letter.sender.name],
 ]
 
-const summaryRows = (letter) =>
-  letter.summary
+const summaryRows = (letter) => `
+  <dl class="mt-4 border-2 border-foreground text-sm">
+    ${letter.summary
+      .map(([label, value], index, all) => {
+        const last = index === all.length - 1
+        return `
+      <div class="flex items-baseline justify-between gap-3 px-3 py-2 ${index ? 'border-t-2 border-foreground' : ''} ${last ? 'bg-secondary font-extrabold' : ''}">
+        <dt class="${last ? '' : 'text-muted-foreground'}">${escapeHtml(label)}</dt>
+        <dd class="shrink-0 tabular-nums">${escapeHtml(value)}</dd>
+      </div>`
+      })
+      .join('')}
+  </dl>`
+
+// Angka rata kanan, nama menu boleh turun baris.
+const columnClass = (count) =>
+  count === 5
+    ? ['w-10 text-center', 'min-w-0', 'text-right whitespace-nowrap', 'text-right whitespace-nowrap', 'text-right whitespace-nowrap']
+    : ['w-10 text-center', 'min-w-0', 'text-right whitespace-nowrap']
+
+// Layar sempit memakai daftar kartu, bukan tabel lebar.
+const itemCards = (letter) =>
+  letterTableRows(letter)
+    .slice(1)
     .map(
-      ([label, value]) => `
-      <p class="flex justify-between gap-4 text-sm">
-        <span class="text-muted-foreground">${escapeHtml(label)}</span>
-        <strong class="tabular-nums">${escapeHtml(value)}</strong>
-      </p>`,
+      ([no, name, qty, price, subtotal]) => `
+      <li class="p-3">
+        <p class="flex gap-2 text-sm">
+          <span class="shrink-0 font-extrabold tabular-nums">${escapeHtml(no)}.</span>
+          <span class="min-w-0 break-words font-bold">${escapeHtml(name)}</span>
+        </p>
+        <p class="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm tabular-nums">
+          <span class="text-muted-foreground">${escapeHtml(qty)}${price ? ` × ${escapeHtml(price)}` : ''}</span>
+          ${subtotal ? `<strong>${escapeHtml(subtotal)}</strong>` : ''}
+        </p>
+      </li>`,
     )
     .join('')
 
-const dataTable = (letter) => `
-  <div class="overflow-x-auto">
-    <table class="paper-table tabular-nums">
-      <tbody>
-        ${letterTableRows(letter)
-          .map(
-            (row, rowIndex) => `
-          <tr>${row
-            .map((cell) =>
-              rowIndex === 0
-                ? `<th>${escapeHtml(cell)}</th>`
-                : `<td>${escapeHtml(cell)}</td>`,
-            )
-            .join('')}</tr>`,
-          )
-          .join('')}
-      </tbody>
-    </table>
-  </div>
-  <div class="mt-3 space-y-1">${summaryRows(letter)}</div>`
+const dataTable = (letter) => {
+  const [header, ...body] = letterTableRows(letter)
+  const widths = columnClass(header.length)
+  return `
+  <ul class="divide-y-2 divide-foreground border-2 border-foreground sm:hidden">
+    ${itemCards(letter)}
+  </ul>
+  <table class="paper-table hidden tabular-nums sm:table">
+    <thead>
+      <tr>${header
+        .map((cell, index) => `<th scope="col" class="${widths[index]}">${escapeHtml(cell)}</th>`)
+        .join('')}</tr>
+    </thead>
+    <tbody>
+      ${body
+        .map(
+          (row) => `
+      <tr>${row.map((cell, index) => `<td class="${widths[index]}">${escapeHtml(cell)}</td>`).join('')}</tr>`,
+        )
+        .join('')}
+    </tbody>
+  </table>
+  ${summaryRows(letter)}`
+}
 
 const signatureBlock = (letter) => `
-  <div class="mt-10 flex flex-wrap justify-end gap-6">
+  <div class="mt-8 flex flex-wrap justify-end gap-6 sm:mt-10">
     ${letterSigners(letter)
       .map(
         ([title, name, role]) => `
@@ -158,7 +190,7 @@ const signatureBlock = (letter) => `
 
 // Isi dialog pratinjau. `archived` menentukan tombol simpan atau hapus.
 export const letterPreview = ({ letter, archived }) => `
-  <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-[3px] border-foreground bg-card px-5 py-3">
+  <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-[3px] border-foreground bg-card px-4 py-3 sm:px-5">
     <h2 id="preview-title" class="font-display text-lg font-extrabold text-foreground">Pratinjau Surat</h2>
     <button type="button" data-action="close-preview" aria-label="Tutup pratinjau"
       class="grid size-11 place-items-center border-2 border-foreground bg-card text-foreground hover:bg-secondary">
@@ -166,7 +198,7 @@ export const letterPreview = ({ letter, archived }) => `
     </button>
   </div>
 
-  <article class="px-5 py-6 sm:px-8">
+  <article class="px-4 py-5 sm:px-8 sm:py-6">
     <header class="flex items-center gap-3 border-b-[3px] border-foreground pb-3">
       <img src="${brand.logo}" alt="" width="700" height="304" class="h-14 w-auto object-contain">
       <div class="min-w-0">
@@ -179,7 +211,7 @@ export const letterPreview = ({ letter, archived }) => `
     <h3 class="mt-4 font-display text-xl font-extrabold text-foreground">${escapeHtml(letter.subject)}</h3>
     ${letter.no ? `<p class="text-sm text-muted-foreground">Nomor: ${escapeHtml(letter.no)}</p>` : ''}
     <p class="mt-3 text-sm"><strong>${recipientLabel(letter)}</strong> ${escapeHtml(letter.recipient)}<br>${escapeHtml(letter.address)}</p>
-    <p class="mt-3 whitespace-pre-line text-sm leading-relaxed">${escapeHtml(letter.body)}</p>
+    <p class="mt-3 whitespace-pre-line break-words text-sm leading-relaxed">${escapeHtml(letter.body)}</p>
     ${letter.rows ? `<div class="mt-4">${dataTable(letter)}</div>` : ''}
     ${letter.note ? `<p class="mt-3 whitespace-pre-line text-sm leading-relaxed">${escapeHtml(letter.note)}</p>` : ''}
     ${signatureBlock(letter)}

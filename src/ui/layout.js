@@ -68,7 +68,7 @@ export const shell = (content) => {
     <main class="enter-stagger mx-auto w-full max-w-6xl px-4 pb-28 pt-6">${content}</main>
     ${navigation(currentPage())}
     <div id="toast" role="status" hidden class="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md border-2 border-foreground bg-secondary px-4 py-3 text-sm font-bold text-foreground shadow-[4px_4px_0_0_#111]"></div>
-    <dialog id="preview" aria-labelledby="preview-title" class="m-auto w-[min(960px,94vw)] max-h-[92vh] overflow-y-auto border-[3px] border-foreground bg-card p-0 text-card-foreground shadow-[10px_10px_0_0_#111]"></dialog>`
+    <dialog id="preview" aria-labelledby="preview-title" class="m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-[960px] overflow-y-auto border-[3px] border-foreground bg-card p-0 text-card-foreground shadow-[6px_6px_0_0_#111] sm:shadow-[10px_10px_0_0_#111]"></dialog>`
 }
 
 // Halaman yang sedang tampil, dipakai untuk menandai menu bawah.
