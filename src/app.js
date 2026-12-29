@@ -17,7 +17,7 @@ import {
   makeLetter,
   nextLetterNumber,
 } from './documents/letter.js'
-import { downloadLetterImage } from './documents/image.js'
+import { downloadLetterImage, downloadLetterPdf } from './documents/image.js'
 import { archiveRows } from './pages/archive.js'
 import { itemRow } from './pages/new-order.js'
 import { notify } from './ui/toast.js'
@@ -282,6 +282,16 @@ const saveLetterImage = async () => {
   }
 }
 
+const saveLetterPdf = async () => {
+  setStatus('preview-feedback', 'Membuat PDF...')
+  try {
+    await downloadLetterPdf(currentLetter)
+    setStatus('preview-feedback', 'PDF siap diunduh.')
+  } catch {
+    setStatus('preview-feedback', 'PDF gagal dibuat. Coba lagi.')
+  }
+}
+
 const onDocumentClick = async (event) => {
   const button = event.target.closest('[data-action]')
   if (!button) return
@@ -329,6 +339,7 @@ const onDocumentClick = async (event) => {
   if (action === 'delete-order') return deleteOrder()
   if (action === 'delete-letter') return deleteArchivedLetter()
   if (action === 'image') return saveLetterImage()
+  if (action === 'pdf') return saveLetterPdf()
 
   if (action === 'advance' || action === 'dp') return advanceOrder(action)
 

@@ -220,6 +220,7 @@ export const letterPreview = ({ letter, archived }) => `
   <div class="flex flex-wrap items-center gap-2 border-t-[3px] border-foreground px-5 py-4">
     ${archived ? '' : Button({ label: 'Simpan ke Arsip', action: 'save-letter', glyph: 'archive', variant: 'secondary' })}
     ${Button({ label: 'Simpan Gambar', action: 'image', glyph: 'download' })}
+    ${Button({ label: 'Simpan PDF', action: 'pdf', glyph: 'file' })}
     ${archived ? Button({ label: 'Hapus dari Riwayat', action: 'delete-letter', variant: 'link' }) : ''}
   </div>
   <p id="preview-feedback" role="status" class="px-5 pb-4 text-sm text-muted-foreground"></p>`
