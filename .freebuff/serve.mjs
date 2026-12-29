@@ -11,6 +11,7 @@ const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
 }
 
 createServer(async (req, res) => {

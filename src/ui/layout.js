@@ -15,7 +15,7 @@ const tabs = [
 const header = (businessName) => {
   const isBrand = businessName === brand.name
   return `
-  <header class="sticky top-0 z-20 border-b-[3px] border-foreground bg-primary text-primary-foreground">
+  <header class="sticky top-0 z-20 border-b-[3px] border-foreground bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground">
     <div aria-hidden="true" class="brutal-stripes h-2 border-b-[3px] border-foreground"></div>
     <div class="mx-auto flex min-h-20 w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
       <button type="button" data-action="home" aria-label="Ke Beranda" class="group flex min-w-0 items-center gap-3 text-left">
@@ -41,7 +41,7 @@ const header = (businessName) => {
 }
 
 const navigation = (current) => `
-  <nav aria-label="Menu utama" class="fixed inset-x-0 bottom-0 z-20 border-t-[3px] border-foreground bg-background">
+  <nav aria-label="Menu utama" class="fixed inset-x-0 bottom-0 z-20 border-t-[3px] border-foreground bg-background pb-[env(safe-area-inset-bottom)]">
     <div class="mx-auto grid max-w-2xl grid-cols-5">
       ${tabs
         .map(
@@ -65,9 +65,9 @@ export const shell = (content) => {
   const state = getState()
   return `
     ${header(state.business?.name || brand.name)}
-    <main class="enter-stagger mx-auto w-full max-w-6xl px-4 pb-28 pt-6">${content}</main>
+    <main class="enter-stagger mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6">${content}</main>
     ${navigation(currentPage())}
-    <div id="toast" role="status" hidden class="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md border-2 border-foreground bg-secondary px-4 py-3 text-sm font-bold text-foreground shadow-[4px_4px_0_0_#111]"></div>
+    <div id="toast" role="status" hidden class="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md border-2 border-foreground bg-secondary px-4 py-3 text-sm font-bold text-foreground shadow-[4px_4px_0_0_#111]"></div>
     <dialog id="preview" aria-labelledby="preview-title" class="m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-[960px] overflow-y-auto border-[3px] border-foreground bg-card p-0 text-card-foreground shadow-[6px_6px_0_0_#111] sm:shadow-[10px_10px_0_0_#111]"></dialog>`
 }
 
