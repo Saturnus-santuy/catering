@@ -491,21 +491,61 @@ const submitMenuForm = async (data) => {
   }
 }
 
+// Tampilkan pemutar kecil di tombol kirim selama proses berjalan.
+const withBusy = async (form, task) => {
+  const button = form.querySelector('button[type="submit"]')
+  if (!button || button.dataset.busy) return
+  const label = button.innerHTML
+  button.dataset.busy = 'true'
+  button.setAttribute('aria-busy', 'true')
+  button.insertAdjacentHTML(
+    'beforeend',
+    '<span aria-hidden="true" class="size-4 shrink-0 animate-spin border-2 border-current border-t-transparent"></span>',
+  )
+  try {
+    return await task()
+  } finally {
+    if (button.isConnected) {
+      button.innerHTML = label
+      delete button.dataset.busy
+      button.removeAttribute('aria-busy')
+    }
+  }
+}
+
 const onDocumentSubmit = async (event) => {
   event.preventDefault()
   const form = event.target
-  if (form.id === 'login-form') return login(form)
+  if (form.id === 'login-form') return withBusy(form, () => login(form))
   if (findInvalidField(form)) return
 
   const data = new FormData(form)
-  if (form.id === 'order-form') return submitOrderForm(form, data)
-  if (form.id === 'letter-form') return submitLetterForm(data)
-  if (form.id === 'business-form') return submitBusinessForm(data)
-  if (form.id === 'menu-form') return submitMenuForm(data)
+  const task =
+    form.id === 'order-form'
+      ? () => submitOrderForm(form, data)
+      : form.id === 'letter-form'
+        ? () => submitLetterForm(data)
+        : form.id === 'business-form'
+          ? () => submitBusinessForm(data)
+          : form.id === 'menu-form'
+            ? () => submitMenuForm(data)
+            : null
+  if (task) return withBusy(form, task)
 }
 
 export const bindEvents = () => {
   document.addEventListener('click', onDocumentClick)
+  // Tombol yang ditekan bergerak sedikit: umpan balik saat disentuh.
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const button = event.target.closest('button:not(:disabled), [data-action]')
+      if (!button) return
+      button.classList.add('pop-once')
+      setTimeout(() => button.classList.remove('pop-once'), 280)
+    },
+    { passive: true },
+  )
   document.addEventListener('input', onDocumentInput)
   document.addEventListener('change', onDocumentChange)
   document.addEventListener('submit', onDocumentSubmit)

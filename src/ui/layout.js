@@ -48,11 +48,11 @@ const navigation = (current) => `
           (tab) => `
         <button type="button" data-action="${tab.page}" ${
           tab.page === current ? 'aria-current="page"' : ''
-        } class="flex flex-col items-center gap-1 py-2 text-[0.7rem] font-bold uppercase tracking-wide ${
-          tab.page === current ? 'text-foreground' : 'text-muted-foreground hover:bg-secondary'
+        } class="group flex flex-col items-center gap-1 py-2 text-[0.7rem] font-bold uppercase tracking-wide transition-colors duration-150 ${
+          tab.page === current ? 'text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
         }">
-          <span class="grid size-9 place-items-center border-2 ${
-            tab.page === current ? 'border-foreground bg-secondary' : 'border-transparent'
+          <span class="grid size-9 place-items-center border-2 transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0 group-active:scale-95 ${
+            tab.page === current ? 'border-foreground bg-secondary pop-once' : 'border-transparent group-hover:border-foreground'
           }">${icon(tab.glyph, 20)}</span>
           ${tab.label}
         </button>`,
@@ -65,7 +65,7 @@ export const shell = (content) => {
   const state = getState()
   return `
     ${header(state.business?.name || brand.name)}
-    <main class="mx-auto w-full max-w-6xl px-4 pb-28 pt-6">${content}</main>
+    <main class="enter-stagger mx-auto w-full max-w-6xl px-4 pb-28 pt-6">${content}</main>
     ${navigation(currentPage())}
     <div id="toast" role="status" hidden class="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md border-2 border-foreground bg-secondary px-4 py-3 text-sm font-bold text-foreground shadow-[4px_4px_0_0_#111]"></div>
     <dialog id="preview" aria-labelledby="preview-title" class="m-auto w-[min(960px,94vw)] max-h-[92vh] overflow-y-auto border-[3px] border-foreground bg-card p-0 text-card-foreground shadow-[10px_10px_0_0_#111]"></dialog>`

@@ -6,7 +6,7 @@ import { escapeHtml } from '../lib/format.js'
 export const cn = (...classes) => classes.filter(Boolean).join(' ')
 
 const buttonBase =
-  'inline-flex items-center justify-center gap-2 border-2 border-foreground text-sm font-extrabold uppercase tracking-wide transition-[transform,box-shadow,background-color] duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none'
+  'inline-flex cursor-pointer items-center justify-center gap-2 border-2 border-foreground text-sm font-extrabold uppercase tracking-wide transition-[transform,box-shadow,background-color] duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none'
 
 const offsetShadow =
   'shadow-[3px_3px_0_0_#111] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_#111] active:translate-x-0 active:translate-y-0 active:shadow-none'
@@ -50,7 +50,7 @@ export const Button = ({
 }
 
 export const Card = ({ title = '', description = '', actions = '', className = '', id = '', children = '' }) => `
-  <section ${id ? `id="${id}"` : ''} class="${cn('min-w-0 border-2 border-foreground bg-card p-5 text-card-foreground shadow-[6px_6px_0_0_#111]', className)}">
+  <section ${id ? `id="${id}"` : ''} class="${cn('lift min-w-0 border-2 border-foreground bg-card p-5 text-card-foreground shadow-[6px_6px_0_0_#111] hover:shadow-[8px_8px_0_0_#111]', className)}">
     ${
       title || actions
         ? `<div class="mb-4 flex flex-wrap items-start justify-between gap-3">

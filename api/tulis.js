@@ -3,7 +3,7 @@
 const SUPABASE_URL = 'https://gzdtkmrhozrofbsbhrsq.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_G4ljTodGJyZraAoNjIoDmw_xhOx4xI-'
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   const fail = (code, error) => res.status(code).json({ error })
   if (req.method !== 'POST') return fail(405, 'Metode tidak didukung.')
   try {

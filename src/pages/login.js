@@ -26,12 +26,12 @@ export const renderLogin = () => {
         <div class="login-grid absolute inset-0"></div>
         <div class="absolute -top-24 -right-16 size-72 rotate-12 border-[3px] border-foreground bg-secondary shadow-[10px_10px_0_0_#111] sm:-top-20 sm:-right-10 sm:size-80"></div>
         <div class="absolute top-[18%] -left-20 size-56 rounded-full border-[3px] border-foreground bg-primary shadow-[10px_10px_0_0_#111] sm:-left-12 sm:size-64"></div>
-        <div class="brutal-dots absolute bottom-6 left-6 h-28 w-36 border-[3px] border-foreground bg-card opacity-70 sm:bottom-10 sm:left-10 sm:h-36 sm:w-48"></div>
+        <div class="brutal-dots float-slow absolute bottom-6 left-6 h-28 w-36 border-[3px] border-foreground bg-card opacity-70 sm:bottom-10 sm:left-10 sm:h-36 sm:w-48"></div>
         <div class="absolute -bottom-10 right-[8%] h-40 w-40 -rotate-6 border-[3px] border-foreground bg-[#c2ecc9] shadow-[8px_8px_0_0_#111] sm:h-52 sm:w-52"></div>
         <div class="absolute top-[12%] right-[22%] size-10 rotate-45 border-[3px] border-foreground bg-[#bfe3f7] shadow-[4px_4px_0_0_#111]"></div>
         <div class="absolute bottom-[26%] left-[18%] size-8 rotate-12 border-[3px] border-foreground bg-destructive shadow-[4px_4px_0_0_#111]"></div>
       </div>
-      <div class="relative z-10 grid w-full max-w-[980px] gap-[3px] border-[3px] border-foreground bg-foreground shadow-[10px_10px_0_0_#111] md:grid-cols-[0.95fr_1.15fr]">
+      <div class="rise-in relative z-10 grid w-full max-w-[980px] gap-[3px] border-[3px] border-foreground bg-foreground shadow-[10px_10px_0_0_#111] md:grid-cols-[0.95fr_1.15fr]">
         <section class="flex flex-col items-center justify-center gap-5 bg-primary px-6 py-8 text-center text-primary-foreground md:px-9 md:py-12">
           <img src="${brand.logo}" alt="${escapeHtml(brand.name)}" width="700" height="304" class="w-full max-w-[210px] md:max-w-[260px]">
           <div class="flex w-full max-w-[240px] items-center gap-3 text-secondary">

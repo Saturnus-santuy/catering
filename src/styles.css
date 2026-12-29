@@ -112,6 +112,17 @@
     outline-offset: 2px;
   }
 
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    transition: box-shadow 0.15s ease;
+  }
+
   dialog::backdrop {
     background-color: rgb(17 17 17 / 0.6);
   }
@@ -152,5 +163,90 @@
       var(--secondary) 0 10px,
       var(--primary) 10px 20px
     );
+  }
+
+  /* Gerak halus: halaman naik, tombol tertekan, kartu terangkat. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes pop {
+    50% {
+      transform: scale(1.1) rotate(-3deg);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+
+  @keyframes float-slow {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .enter-stagger > * {
+    animation: rise 0.3s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  }
+
+  .enter-stagger > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .enter-stagger > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .enter-stagger > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+
+  .enter-stagger > *:nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+
+  .pop-once {
+    animation: pop 0.28s ease-out;
+  }
+
+  .toast-in {
+    animation: toast-in 0.24s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  }
+
+  dialog[open] {
+    animation: dialog-in 0.22s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  }
+
+  .float-slow {
+    animation: float-slow 7s ease-in-out infinite;
+  }
+
+  .rise-in {
+    animation: rise 0.35s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  }
+
+  .lift {
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
   }
 }
