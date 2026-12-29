@@ -18,7 +18,11 @@ import {
   nextLetterNumber,
 } from './documents/letter.js'
 import { downloadLetterImage, downloadLetterPdf } from './documents/image.js'
-import { archiveRows } from './pages/archive.js'
+import {
+  archiveRows,
+  resetArchiveFilters,
+  setArchiveFilter,
+} from './pages/archive.js'
 import { itemRow } from './pages/new-order.js'
 import { notify } from './ui/toast.js'
 import { login, logout, startApp } from './session.js'
@@ -292,6 +296,17 @@ const saveLetterPdf = async () => {
   }
 }
 
+const refreshArchive = () => {
+  const results = document.querySelector('#archive-results')
+  if (results) results.innerHTML = archiveRows()
+}
+
+const resetArchive = () => {
+  resetArchiveFilters()
+  render()
+  document.querySelector('#archive-search')?.focus()
+}
+
 const onDocumentClick = async (event) => {
   const button = event.target.closest('[data-action]')
   if (!button) return
@@ -334,6 +349,7 @@ const onDocumentClick = async (event) => {
     if (letter) showPreview(letter)
     return
   }
+  if (action === 'archive-reset') return resetArchive()
   if (action === 'close-preview') return previewDialog().close()
   if (action === 'save-letter') return saveLetterToArchive()
   if (action === 'delete-order') return deleteOrder()
@@ -376,13 +392,24 @@ const onDocumentInput = (event) => {
   const input = event.target
   input.setCustomValidity?.('')
   if (input.id === 'archive-search') {
-    document.querySelector('#archive-results').innerHTML = archiveRows(input.value)
+    setArchiveFilter('query', input.value)
+    refreshArchive()
   }
   if (input.closest('[data-item-row]')) updateOrderTotal()
 }
 
+const archiveFilterKeys = {
+  'archive-kind': 'kind',
+  'archive-month': 'month',
+  'archive-sort': 'sort',
+}
+
 const onDocumentChange = (event) => {
   const input = event.target
+  if (archiveFilterKeys[input.id]) {
+    setArchiveFilter(archiveFilterKeys[input.id], input.value)
+    refreshArchive()
+  }
   if (input.name === 'item') {
     const menuItem = getState().menu.find((item) => item.name === input.value)
     if (menuItem) {
