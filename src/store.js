@@ -33,6 +33,7 @@ export const forgetLegacyData = () => localStorage.removeItem(LEGACY_STORAGE_KEY
 export const save = async (next) => {
   if (saving) return false
   saving = true
+  hooks.onSavingChange?.(true)
   try {
     if (await cloud.store(next)) {
       state = next
@@ -48,5 +49,6 @@ export const save = async (next) => {
     return false
   } finally {
     saving = false
+    hooks.onSavingChange?.(false)
   }
 }

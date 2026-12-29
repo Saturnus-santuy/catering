@@ -173,16 +173,29 @@
     }
   }
 
-  @keyframes pop {
-    50% {
-      transform: scale(1.1) rotate(-3deg);
-    }
-  }
-
   @keyframes toast-in {
     from {
       opacity: 0;
       transform: translateY(14px) scale(0.98);
+    }
+  }
+
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(10px) scale(0.99);
+    }
+  }
+
+  @keyframes toast-timer {
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes btn-spin {
+    to {
+      transform: rotate(360deg);
     }
   }
 
@@ -219,12 +232,35 @@
     animation-delay: 160ms;
   }
 
-  .pop-once {
-    animation: pop 0.28s ease-out;
-  }
-
   .toast-in {
     animation: toast-in 0.24s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  }
+
+  .toast-out {
+    animation: toast-out 0.2s ease-in both;
+  }
+
+  .toast-timer {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 3px;
+    background-color: currentColor;
+    opacity: 0.55;
+    transform-origin: left;
+    animation: toast-timer 4.2s linear both;
+  }
+
+  .btn-spinner {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    flex-shrink: 0;
+    margin-left: 0.4rem;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.6s linear infinite;
   }
 
   dialog[open] {
@@ -356,5 +392,58 @@
 
   .lift:hover {
     transform: translateY(-2px);
+  }
+}
+
+/* Garis tipis di atas layar saat data dikirim ke server. */
+#save-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 4px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background-color: rgb(17 17 17 / 0.12);
+}
+
+#save-bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--secondary);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Tombol langsung turun sedikit saat ditekan, tanpa memutar. */
+button:not(:disabled),
+[data-action]:not(:disabled) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 0.68, 0.32, 1),
+    box-shadow 0.14s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+button:not(:disabled):active,
+[data-action]:not(:disabled):active {
+  transform: translateY(2px);
+  transition-duration: 0.05s;
+  filter: brightness(0.96);
+}
+
+button.is-busy,
+button.is-busy:active {
+  transform: none;
+  cursor: progress;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active {
+    transform: none;
   }
 }

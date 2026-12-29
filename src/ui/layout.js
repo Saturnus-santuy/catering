@@ -47,7 +47,7 @@ const navigation = (current) => `
           tab.page === current ? 'text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
         }">
           <span class="grid size-9 place-items-center border-2 transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0 group-active:scale-95 ${
-            tab.page === current ? 'border-foreground bg-secondary pop-once' : 'border-transparent group-hover:border-foreground'
+            tab.page === current ? 'border-foreground bg-secondary' : 'border-transparent group-hover:border-foreground'
           }">${icon(tab.glyph, 20)}</span>
           ${tab.label}
         </button>`,
@@ -62,6 +62,7 @@ export const shell = (content) => {
     ${header(state.business?.name || brand.name)}
     <main class="enter-stagger mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6">${content}</main>
     ${navigation(currentPage())}
+    <div id="save-bar" aria-hidden="true"><span></span></div>
     <div id="toast" role="status" hidden class="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md border-2 border-foreground bg-secondary px-4 py-3 text-sm font-bold text-foreground shadow-[4px_4px_0_0_#111]"></div>
     <dialog id="preview" aria-labelledby="preview-title" class="m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-[960px] overflow-y-auto border-[3px] border-foreground bg-card p-0 text-card-foreground shadow-[6px_6px_0_0_#111] sm:shadow-[10px_10px_0_0_#111]"></dialog>`
 }

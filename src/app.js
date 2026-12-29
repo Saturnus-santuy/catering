@@ -25,6 +25,7 @@ import {
 } from './pages/archive.js'
 import { itemRow } from './pages/new-order.js'
 import { notify } from './ui/toast.js'
+import { runBusy } from './ui/saving.js'
 import { login, logout, startApp } from './session.js'
 
 let currentLetter = null
@@ -307,11 +308,27 @@ const resetArchive = () => {
   document.querySelector('#archive-search')?.focus()
 }
 
+const busyActions = new Set([
+  'save-letter',
+  'delete-order',
+  'delete-letter',
+  'advance',
+  'dp',
+  'image',
+  'pdf',
+  'backup',
+])
+
+// Aksi yang menulis data: tombol menampilkan pemutar sampai selesai.
 const onDocumentClick = async (event) => {
   const button = event.target.closest('[data-action]')
   if (!button) return
   const { action, id } = button.dataset
+  const run = () => handleAction(action, id, button)
+  return busyActions.has(action) ? runBusy(button, run) : run()
+}
 
+const handleAction = async (action, id, button) => {
   if (action === 'retry') return startApp()
   if (action === 'eye') return togglePassword(button)
   if (action === 'logout') return logout()
@@ -530,26 +547,7 @@ const submitMenuForm = async (data) => {
 }
 
 // Tampilkan pemutar kecil di tombol kirim selama proses berjalan.
-const withBusy = async (form, task) => {
-  const button = form.querySelector('button[type="submit"]')
-  if (!button || button.dataset.busy) return
-  const label = button.innerHTML
-  button.dataset.busy = 'true'
-  button.setAttribute('aria-busy', 'true')
-  button.insertAdjacentHTML(
-    'beforeend',
-    '<span aria-hidden="true" class="size-4 shrink-0 animate-spin border-2 border-current border-t-transparent"></span>',
-  )
-  try {
-    return await task()
-  } finally {
-    if (button.isConnected) {
-      button.innerHTML = label
-      delete button.dataset.busy
-      button.removeAttribute('aria-busy')
-    }
-  }
-}
+const withBusy = (form, task) => runBusy(form.querySelector('button[type="submit"]'), task)
 
 const onDocumentSubmit = async (event) => {
   event.preventDefault()
@@ -573,17 +571,6 @@ const onDocumentSubmit = async (event) => {
 
 export const bindEvents = () => {
   document.addEventListener('click', onDocumentClick)
-  // Tombol yang ditekan bergerak sedikit: umpan balik saat disentuh.
-  document.addEventListener(
-    'pointerdown',
-    (event) => {
-      const button = event.target.closest('button:not(:disabled), [data-action]')
-      if (!button) return
-      button.classList.add('pop-once')
-      setTimeout(() => button.classList.remove('pop-once'), 280)
-    },
-    { passive: true },
-  )
   document.addEventListener('input', onDocumentInput)
   document.addEventListener('change', onDocumentChange)
   document.addEventListener('submit', onDocumentSubmit)

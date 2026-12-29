@@ -5,12 +5,14 @@
   "description": "Administrasi katering: pesanan, surat, dan invoice.",
   "type": "module",
   "scripts": {
+    "start": "vite --host 127.0.0.1",
     "build": "tailwindcss -i ./src/styles.css -o ./assets/app.css --minify",
     "dev": "tailwindcss -i ./src/styles.css -o ./assets/app.css --watch",
     "check": "node --check src/main.js && node --check src/app.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.11",
-    "tailwindcss": "^4.1.11"
+    "tailwindcss": "^4.1.11",
+    "vite": "^8.4.6"
   }
 }
