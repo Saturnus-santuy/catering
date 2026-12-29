@@ -246,13 +246,32 @@
     }
   }
 
-  @keyframes boot-bar {
+  /* Dinosaurus Chrome: kaki berganti posisi, tanah berjalan ke kiri. */
+  @keyframes dino-step {
     0%,
-    100% {
-      transform: scaleY(0.3);
+    49.9% {
+      transform: translateY(-3px);
     }
-    50% {
-      transform: scaleY(1);
+    50%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dino-bob {
+    0%,
+    49.9% {
+      transform: translateY(-1px);
+    }
+    50%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dino-ground {
+    to {
+      transform: translateX(-32px);
     }
   }
 
@@ -273,33 +292,43 @@
 
   .boot-plate {
     @apply border-[3px] border-foreground bg-card px-6 py-4 shadow-[6px_6px_0_0_#111];
-    animation: boot-float 2.6s ease-in-out infinite;
+    will-change: transform;
+    animation: boot-float 4.2s ease-in-out infinite;
   }
 
   .boot-logo {
     @apply h-12 w-auto max-w-[168px] object-contain;
   }
 
-  .boot-bars {
-    @apply flex h-12 items-end gap-2;
+  .boot-scene {
+    @apply relative h-16 w-44 overflow-hidden;
   }
 
-  .boot-bar {
-    @apply block h-full w-3.5 border-2 border-foreground bg-secondary;
-    animation: boot-bar 0.9s ease-in-out infinite;
-    transform-origin: bottom;
+  .boot-dino {
+    @apply absolute bottom-0 left-2 h-14 w-auto text-foreground;
+    will-change: transform;
+    animation: dino-bob 0.36s steps(1, end) infinite;
   }
 
-  .boot-bar:nth-child(2) {
-    animation-delay: 0.12s;
+  .boot-dino-leg {
+    will-change: transform;
+    animation: dino-step 0.36s steps(1, end) infinite;
   }
 
-  .boot-bar:nth-child(3) {
-    animation-delay: 0.24s;
+  .boot-dino-leg-b {
+    animation-delay: -0.18s;
   }
 
-  .boot-bar:nth-child(4) {
-    animation-delay: 0.36s;
+  .boot-ground {
+    @apply absolute bottom-0 left-0 h-[3px] w-[200%];
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--foreground) 0 7px,
+      transparent 7px 16px
+    );
+    background-size: 32px 100%;
+    will-change: transform;
+    animation: dino-ground 0.64s linear infinite;
   }
 
   .boot-label {
@@ -307,15 +336,15 @@
   }
 
   .boot-dots span {
-    animation: boot-dots 1.4s ease-in-out infinite;
+    animation: boot-dots 2.4s ease-in-out infinite;
   }
 
   .boot-dots span:nth-child(2) {
-    animation-delay: 0.2s;
+    animation-delay: 0.35s;
   }
 
   .boot-dots span:nth-child(3) {
-    animation-delay: 0.4s;
+    animation-delay: 0.7s;
   }
 
   .lift {
