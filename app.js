@@ -665,6 +665,17 @@ root.addEventListener("click", async (e) => {
   if (!button) return;
   const { action, id } = button.dataset;
   if (action === "retry") return start();
+  if (action === "eye") {
+    const input = button.form.elements.password;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.setAttribute("aria-pressed", show);
+    button.setAttribute(
+      "aria-label",
+      `${show ? "Sembunyikan" : "Tampilkan"} kata sandi`,
+    );
+    return;
+  }
   if (action === "logout") {
     cloud.logout();
     state = blank();
@@ -968,10 +979,14 @@ root.addEventListener("submit", async (e) => {
   }
 });
 function showLogin(message = "") {
-  root.innerHTML = `<main class="shell form-stack" style="max-width:420px;padding-top:48px"><form id="login-form" class="form-stack">${panel(brandName, `<p>Masuk untuk membuka data usaha.</p>${field("Email", "email", 'type="email" required autocomplete="username"')}${field("Kata sandi", "password", 'type="password" required autocomplete="current-password"')}<p id="login-message" role="alert">${safe(message)}</p><button class="btn primary" type="submit">Masuk</button>`)}</form></main>`;
+  const svg = (p) =>
+    `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const row = (glyph, label, input, extra = "") =>
+    `<div class="lg-row"><span class="lg-ico">${svg(glyph)}</span><label>${label}<span class="lg-input">${input}${extra}</span></label></div>`;
+  root.innerHTML = `<main class="lg"><div class="lg-card"><section class="lg-brand"><img src="${brandLogo}" alt="${brandName}"><div class="lg-line">♛</div><p>Solusi Catering Terbaik<br>untuk Setiap Acara Anda</p></section><form id="login-form" class="lg-form"><h1>${brandName}</h1><p class="lg-sub">Masuk untuk membuka data usaha.</p>${row('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', "Email", '<input name="email" type="email" required autocomplete="username" placeholder="Masukkan email Anda">')}${row('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', "Kata sandi", '<input name="password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">', `<button type="button" class="lg-eye" data-action="eye" aria-label="Tampilkan kata sandi" aria-pressed="false">${svg('<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')}</button>`)}<p id="login-message" role="alert">${safe(message)}</p><button class="lg-submit" type="submit">${svg('<path d="M14 4h5v16h-5M4 12h11m-4-4 4 4-4 4"/>')} Masuk</button></form></div></main>`;
 }
 async function login(form) {
-  const button = form.querySelector("button");
+  const button = form.querySelector("[type=submit]");
   const message = form.querySelector("#login-message");
   button.disabled = true;
   message.textContent = "Memeriksa...";

@@ -1910,3 +1910,192 @@ body .dashboard-section .section-head > div {
 .navigation > div {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
+
+.lg {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  background: #fdf1e3;
+}
+.lg::before,
+.lg::after {
+  content: "";
+  position: absolute;
+  width: 46vw;
+  height: 36vh;
+  background: #7d0712;
+  border: 6px solid #dca24a;
+}
+.lg::before {
+  top: -6px;
+  left: -6px;
+  border-radius: 0 0 100% 0;
+}
+.lg::after {
+  bottom: -6px;
+  right: -6px;
+  border-radius: 100% 0 0 0;
+}
+.lg-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  width: min(940px, 100%);
+  background: #fff6ec;
+  border: 3px solid #e8bd6a;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 18px 45px #5a10102e;
+}
+.lg-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 36px 48px 36px 30px;
+  background: linear-gradient(150deg, #8d0a16, #560006);
+  border-right: 14px solid #e8b35a;
+  border-radius: 0 38% 38% 0/0 50% 50% 0;
+  color: #fff3dc;
+  text-align: center;
+}
+.lg-brand img {
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+}
+.lg-brand p {
+  font:
+    italic 1.2rem/1.5 "Playfair Display",
+    serif;
+}
+.lg-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  color: #f1c86b;
+}
+.lg-line::before,
+.lg-line::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d8a84f;
+}
+.lg-form {
+  padding: 44px 40px;
+}
+.lg-form h1 {
+  font:
+    700 clamp(1.6rem, 3vw, 2.3rem)/1.2 "Playfair Display",
+    serif;
+  color: #7d0712;
+  margin: 0;
+}
+.lg-sub {
+  color: #5f5750;
+  margin: 12px 0 26px;
+}
+.lg-sub::after {
+  content: "";
+  display: block;
+  width: 100px;
+  height: 4px;
+  margin-top: 16px;
+  background: #e2ae55;
+}
+.lg-row {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.lg-row label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.lg-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: #fbe4c6;
+  color: #6d0610;
+}
+.lg-input {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  border: 1px solid #d9c8b8;
+  border-radius: 14px;
+  background: #fffaf4;
+}
+.lg-input:focus-within {
+  outline: 3px solid #e2ae55;
+}
+.lg-form .lg-input input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+  padding: 15px 16px;
+  margin: 0;
+}
+.lg-eye {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #5f5750;
+}
+.lg-submit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 17px;
+  border-radius: 14px;
+  background: linear-gradient(#a81624, #7d0712);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lg-submit:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 720px) {
+  .lg-card {
+    grid-template-columns: 1fr;
+  }
+  .lg-brand {
+    padding: 24px;
+    gap: 10px;
+    border-right: 0;
+    border-bottom: 8px solid #e8b35a;
+    border-radius: 0 0 50% 50%/0 0 18% 18%;
+  }
+  .lg-brand img {
+    max-width: 200px;
+  }
+  .lg-brand p,
+  .lg-line,
+  .lg-ico {
+    display: none;
+  }
+  .lg-form {
+    padding: 28px 22px;
+  }
+}
