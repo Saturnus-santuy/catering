@@ -29,6 +29,9 @@ const paths = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   coins: '<circle cx="9" cy="9" r="6"/><path d="M15 15a6 6 0 1 0-6-6m4 8h5a3 3 0 0 1 0 6h-8m4-3h-4"/>',
   check: '<path d="m5 13 4 4L19 7"/>',
+  wifi: '<path d="M2 8.5a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0"/><path d="M12 19h.01"/>',
+  'wifi-off':
+    '<path d="m2 2 20 20M8.5 8.8a11 11 0 0 1 11 2.7M5 12a11 11 0 0 1 4-2.6M8.5 15.5a6 6 0 0 1 7 0M2 8.5a16 16 0 0 1 5-3.3M12 19h.01"/>',
   trash: '<path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v5m4-5v5"/>',
 }
 

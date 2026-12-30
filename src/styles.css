@@ -232,6 +232,38 @@
     animation-delay: 160ms;
   }
 
+  @keyframes net-in {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+  }
+
+  @keyframes net-out {
+    to {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+
+  @keyframes net-signal {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .net-in {
+    animation: net-in 0.3s cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  }
+
+  .net-out {
+    animation: net-out 0.2s ease-in both;
+  }
+
+  .net-signal {
+    animation: net-signal 1.3s ease-in-out infinite;
+  }
+
   .toast-in {
     animation: toast-in 0.24s cubic-bezier(0.22, 0.68, 0.32, 1) both;
   }
@@ -393,6 +425,25 @@
   .lift:hover {
     transform: translateY(-2px);
   }
+}
+
+/* Pemberitahuan koneksi di bawah kepala aplikasi. Tidak menghalangi klik. */
+#net-banner {
+  position: fixed;
+  inset-inline: 0.75rem;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  z-index: 70;
+  max-width: 28rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 3px solid var(--foreground);
+  box-shadow: 5px 5px 0 0 #111;
+  pointer-events: none;
+}
+
+/* Di dalam aplikasi, pemberitahuan turun di bawah kepala aplikasi. */
+body:has(header.sticky) #net-banner {
+  top: calc(5.75rem + env(safe-area-inset-top));
 }
 
 /* Garis tipis di atas layar saat data dikirim ke server. */
