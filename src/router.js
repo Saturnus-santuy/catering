@@ -1,16 +1,21 @@
 // Peta halaman dan satu fungsi render. Tidak ada framework, hanya HTML.
 import { renderHome } from './pages/home.js'
-import { renderNewOrder } from './pages/new-order.js'
+import { renderNewOrder, renderOrderForm } from './pages/new-order.js'
 import { renderOrderDetail } from './pages/order-detail.js'
 import { renderLetters } from './pages/letters.js'
 import { renderArchive } from './pages/archive.js'
 import { renderSettings } from './pages/settings.js'
 import { renderLogin } from './pages/login.js'
+import { getState } from './store.js'
 import { shell, setCurrentPage } from './ui/layout.js'
 
 const routes = {
   home: renderHome,
   new: renderNewOrder,
+  edit: () => {
+    const order = getState().orders.find((item) => item.id === view.orderId)
+    return order ? renderOrderForm(order) : renderOrderDetail()
+  },
   detail: renderOrderDetail,
   letters: renderLetters,
   archive: renderArchive,
@@ -33,7 +38,7 @@ export const render = ({ moveFocus = false } = {}) => {
   const renderPage = routes[view.page] || renderHome
   const isLogin = view.page === 'login'
 
-  setCurrentPage(view.page === 'detail' ? 'home' : view.page)
+  setCurrentPage(['detail', 'edit'].includes(view.page) ? 'home' : view.page)
   root.innerHTML = isLogin ? renderPage() : shell(renderPage())
 
   if (moveFocus) {

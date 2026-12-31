@@ -137,7 +137,7 @@ export const renderHome = () => {
           <span class="text-primary">${icon('info', 20)}</span>
           <div>
             <strong class="block text-foreground">Pengingat pembayaran</strong>
-            <p class="text-muted-foreground">DP 20% saat deal. Pelunasan pada hari kirim, paling lambat H+1.</p>
+            <p class="text-muted-foreground">DP diisi per pesanan. Pelunasan pada hari kirim, paling lambat H+1.</p>
           </div>
         </div>
       </aside>

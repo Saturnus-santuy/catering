@@ -7,7 +7,7 @@ import {
   ORDER_DOCUMENTS,
 } from './data/config.js'
 import { downloadFile, escapeHtml, localDay, rupiah, uid } from './lib/format.js'
-import { downPayment, orderBalance } from './lib/order.js'
+import { downPayment, dpPercent, orderBalance } from './lib/order.js'
 import { icon } from './lib/icons.js'
 import { getState, save } from './store.js'
 import { getView, navigate, render } from './router.js'
@@ -47,6 +47,12 @@ const updateOrderTotal = () => {
     return sum + qty * price
   }, 0)
   output.value = rupiah(total)
+  const dpInput = document.querySelector('#order-form [name=dp]')
+  const percent = dpInput ? (Number(dpInput.value) || 0) : 20
+  const dpOutput = document.querySelector('#order-dp')
+  if (dpOutput) dpOutput.value = rupiah(Math.round((total * percent) / 100))
+  const dpLabel = document.querySelector('#order-dp-label')
+  if (dpLabel) dpLabel.textContent = `DP ${percent}%`
 }
 
 // Isi kotak dialog dengan pratinjau surat, lalu buka.
@@ -126,7 +132,7 @@ const billMessage = (order) => {
   const due = collectingDp
     ? ' saat pesanan disepakati'
     : `, paling lambat ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${localDay(1, `${order.day}T12:00:00`)}T12:00:00`))}`
-  return `Yth. ${order.customer}, pengingat ${collectingDp ? 'DP 20%' : 'pelunasan'} pesanan ${order.po} sebesar ${amount}${due}. Terima kasih — ${getState().business.name}.`
+  return `Yth. ${order.customer}, pengingat ${collectingDp ? `DP ${dpPercent(order)}%` : 'pelunasan'} pesanan ${order.po} sebesar ${amount}${due}. Terima kasih — ${getState().business.name}.`
 }
 
 const copyBill = async (order) => {
@@ -350,6 +356,8 @@ const handleAction = async (action, id, button) => {
   }
 
   if (action === 'order') return navigate('detail', { orderId: id })
+  if (action === 'edit-order') return navigate('edit', { orderId: getView().orderId })
+  if (action === 'edit-back') return navigate('detail', { orderId: getView().orderId })
   if (action === 'invoice-of') {
     const order = getState().orders.find((item) => item.id === id)
     if (order) await openOrderDocument(order, 2)
@@ -412,7 +420,7 @@ const onDocumentInput = (event) => {
     setArchiveFilter('query', input.value)
     refreshArchive()
   }
-  if (input.closest('[data-item-row]')) updateOrderTotal()
+  if (input.closest('[data-item-row]') || input.name === 'dp') updateOrderTotal()
 }
 
 const archiveFilterKeys = {
@@ -458,7 +466,12 @@ const findInvalidField = (form) => {
 
 const submitOrderForm = async (form, data) => {
   const value = (name) => String(data.get(name) ?? '').trim()
-  if (getState().orders.some((order) => order.po.toLowerCase() === value('po').toLowerCase())) {
+  const editingId = form.dataset.orderId || ''
+  if (
+    getState().orders.some(
+      (order) => order.id !== editingId && order.po.toLowerCase() === value('po').toLowerCase(),
+    )
+  ) {
     form.elements.po.setCustomValidity('Nomor PO sudah digunakan.')
     form.elements.po.reportValidity()
     return
@@ -471,15 +484,38 @@ const submitOrderForm = async (form, data) => {
     qty: Number(quantities[index]),
     price: Number(prices[index]),
   }))
-  const order = {
-    id: uid(),
+  const percent = Number(value('dp'))
+  const fields = {
     customer: value('customer'),
     po: value('po'),
     day: value('day'),
     address: value('address'),
+    dpPercent: Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 20,
+    items,
+  }
+
+  if (editingId) {
+    const existing = getState().orders.find((order) => order.id === editingId)
+    if (!existing) {
+      notify('Pesanan tidak ditemukan.', true)
+      return
+    }
+    const order = { ...existing, ...fields }
+    const saved = await save({
+      ...getState(),
+      orders: getState().orders.map((item) => (item.id === editingId ? order : item)),
+    })
+    if (!saved) return
+    navigate('detail', { orderId: editingId })
+    notify('Pesanan diperbarui.')
+    return
+  }
+
+  const order = {
+    id: uid(),
+    ...fields,
     status: 0,
     dpPaid: false,
-    items,
   }
   const saved = await save({ ...getState(), orders: [order, ...getState().orders] })
   if (!saved) return

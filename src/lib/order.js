@@ -4,7 +4,11 @@ import { localDay } from './format.js'
 export const orderTotal = (order) =>
   order.items.reduce((sum, item) => sum + item.qty * item.price, 0)
 
-export const downPayment = (order) => Math.round(orderTotal(order) * 0.2)
+// Persen DP diisi per pesanan. Pesanan lama tanpa isian memakai 20%.
+export const dpPercent = (order) =>
+  Number.isFinite(order.dpPercent) ? order.dpPercent : 20
+
+export const downPayment = (order) => Math.round((orderTotal(order) * dpPercent(order)) / 100)
 
 export const orderBalance = (order) =>
   order.status === 3 ? 0 : orderTotal(order) - (order.dpPaid ? downPayment(order) : 0)

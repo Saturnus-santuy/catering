@@ -1,7 +1,7 @@
 // Rincian satu pesanan: status, menu, pembayaran, dan dokumen.
 import { ORDER_DOCUMENTS, STAGES } from '../data/config.js'
 import { escapeHtml, formatDate, rupiah } from '../lib/format.js'
-import { dueDay, downPayment, orderBalance, orderTotal } from '../lib/order.js'
+import { dueDay, downPayment, dpPercent, orderBalance, orderTotal } from '../lib/order.js'
 import { getState } from '../store.js'
 import { icon } from '../lib/icons.js'
 import { Badge, Button, Card, EmptyState, PageTitle } from '../ui/components.js'
@@ -92,7 +92,7 @@ export const renderOrderDetail = () => {
           title: 'Pembayaran',
           children: `
             <ul>
-              ${moneyRow('DP 20%', rupiah(downPayment(order)))}
+              ${moneyRow(`DP ${dpPercent(order)}%`, rupiah(downPayment(order)))}
               ${moneyRow('Sisa pembayaran', rupiah(orderBalance(order)), true)}
               ${moneyRow('Batas pelunasan', formatDate(dueDay(order)))}
             </ul>
@@ -124,9 +124,12 @@ export const renderOrderDetail = () => {
 
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-foreground pt-4">
       <p class="text-sm text-muted-foreground">Surat dan invoice ikut terhapus.</p>
-      <button type="button" data-action="delete-order"
-        class="inline-flex h-11 items-center gap-2 border-2 border-foreground bg-card px-4 text-sm font-extrabold uppercase tracking-wide text-destructive shadow-[3px_3px_0_0_#111] transition-transform hover:-translate-y-0.5">
-        ${icon('trash', 18)} Hapus pesanan
-      </button>
+      <div class="flex flex-wrap gap-2">
+        ${Button({ label: 'Edit pesanan', action: 'edit-order', glyph: 'edit', variant: 'secondary' })}
+        <button type="button" data-action="delete-order"
+          class="inline-flex h-11 items-center gap-2 border-2 border-foreground bg-card px-4 text-sm font-extrabold uppercase tracking-wide text-destructive shadow-[3px_3px_0_0_#111] transition-transform hover:-translate-y-0.5">
+          ${icon('trash', 18)} Hapus pesanan
+        </button>
+      </div>
     </div>`
 }

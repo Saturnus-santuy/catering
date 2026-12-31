@@ -33,6 +33,7 @@ const paths = {
   'wifi-off':
     '<path d="m2 2 20 20M8.5 8.8a11 11 0 0 1 11 2.7M5 12a11 11 0 0 1 4-2.6M8.5 15.5a6 6 0 0 1 7 0M2 8.5a16 16 0 0 1 5-3.3M12 19h.01"/>',
   trash: '<path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v5m4-5v5"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"/>',
 }
 
 export const icon = (name, size = 22, className = '') => {
