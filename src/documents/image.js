@@ -5,7 +5,9 @@ import {
   letterPlaceAndDate,
   letterSigners,
   letterTableRows,
+  recipientAddressLines,
   recipientLabel,
+  senderAddressLine,
 } from './letter.js'
 import { canvasesToPdf } from './pdf.js'
 
@@ -116,21 +118,20 @@ const renderLetter = (letter, logo) => {
 
   startPage()
 
-  // Kop surat: logo di kiri, nama usaha dan alamat di kanan.
-  const logoHeight = 92
+  // Kop surat: logo di kiri, nama usaha, alamat satu baris, lalu kontak.
+  const logoHeight = 72
   const logoWidth = logo.naturalWidth
-    ? Math.min(160, (logoHeight * logo.naturalWidth) / logo.naturalHeight)
+    ? Math.min(120, (logoHeight * logo.naturalWidth) / logo.naturalHeight)
     : 0
   const headerTop = y
   if (logoWidth) context.drawImage(logo, MARGIN, headerTop, logoWidth, logoHeight)
   const headerX = MARGIN + (logoWidth ? logoWidth + 26 : 0)
-  text(letter.sender.name, { size: 32, bold: true, x: headerX, width: CONTENT - (headerX - MARGIN) })
+  const headerWidth = CONTENT - (headerX - MARGIN)
+  text(letter.sender.name, { size: 32, bold: true, x: headerX, width: headerWidth })
   y += 4
-  text(`${letter.sender.address}\n${letter.sender.contact}`, {
-    size: 18,
-    x: headerX,
-    width: CONTENT - (headerX - MARGIN),
-  })
+  text(senderAddressLine(letter), { size: 18, x: headerX, width: headerWidth })
+  y += 14
+  text(letter.sender.contact, { size: 18, x: headerX, width: headerWidth })
   y = Math.max(y, headerTop + logoHeight) + 24
 
   rule(3)
@@ -148,7 +149,7 @@ const renderLetter = (letter, logo) => {
   y += 22
 
   text(`${recipientLabel(letter)} ${letter.recipient}`)
-  if (letter.address) text(letter.address)
+  if (letter.address) text(recipientAddressLines(letter))
   y += 22
 
   if (letter.body) {

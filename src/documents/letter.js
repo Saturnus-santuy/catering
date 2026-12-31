@@ -37,7 +37,7 @@ const orderSummaries = (order) => [
   [
     ['Total', rupiah(orderTotal(order))],
     ['DP', rupiah(downPayment(order))],
-    ['DP diterima', rupiah(order.dpPaid ? downPayment(order) : 0)],
+    ['DP sudah dibayar', rupiah(order.dpPaid || order.status === 3 ? downPayment(order) : 0)],
     ['Sisa tagihan', rupiah(orderBalance(order))],
   ],
   [
@@ -64,6 +64,13 @@ export const buildOrderLetter = (state, order, index, meta) => {
     subject: `${type} — ${order.po}`,
     recipient: order.customer,
     address: order.address,
+    ...(order.street && {
+      street: order.street,
+      village: order.village,
+      district: order.district,
+      city: order.city,
+      postal: order.postal,
+    }),
     body: `${orderIntros[index]}\nNomor PO: ${order.po}\nTanggal kirim: ${formatDate(order.day)}`,
     rows: order.items,
     summary: orderSummaries(order)[index],
@@ -98,6 +105,16 @@ export const letterTableRows = (letter) => {
   )
   return [header, ...body]
 }
+
+const addressParts = (source) =>
+  (source.street
+    ? [source.street, source.village, source.district, source.city, source.postal]
+    : [source.address]
+  ).filter(Boolean)
+
+// Kop surat: alamat usaha satu baris. Penerima: alamat per baris.
+export const senderAddressLine = (letter) => addressParts(letter.sender).join(', ')
+export const recipientAddressLines = (letter) => addressParts(letter).join('\n')
 
 export const recipientLabel = (letter) =>
   letter.kind === 'Invoice' && letter.rows ? 'Ditagihkan kepada:' : 'Kepada Yth.'
@@ -200,17 +217,18 @@ export const letterPreview = ({ letter, archived }) => `
 
   <article class="px-4 py-5 sm:px-8 sm:py-6">
     <header class="flex items-center gap-3 border-b-[3px] border-foreground pb-3">
-      <img src="${brand.logo}" alt="" width="700" height="304" class="h-14 w-auto object-contain">
+      <img src="${brand.logo}" alt="" width="700" height="304" class="h-12 w-auto shrink-0 object-contain">
       <div class="min-w-0">
-        <strong class="block font-display text-lg font-extrabold text-foreground">${escapeHtml(letter.sender.name)}</strong>
-        <p class="text-xs text-muted-foreground">${escapeHtml(letter.sender.address)}<br>${escapeHtml(letter.sender.contact)}</p>
+        <strong class="block font-display text-xl font-extrabold uppercase leading-tight text-foreground">${escapeHtml(letter.sender.name)}</strong>
+        <p class="mt-1 text-xs text-muted-foreground">${escapeHtml(senderAddressLine(letter))}</p>
+        <p class="mt-2 text-xs text-muted-foreground">${escapeHtml(letter.sender.contact)}</p>
       </div>
     </header>
 
     <p class="mt-4 text-right text-sm">${escapeHtml(letterPlaceAndDate(letter))}</p>
     <h3 class="mt-4 font-display text-xl font-extrabold text-foreground">${escapeHtml(letter.subject)}</h3>
     ${letter.no ? `<p class="text-sm text-muted-foreground">Nomor: ${escapeHtml(letter.no)}</p>` : ''}
-    <p class="mt-3 text-sm"><strong>${recipientLabel(letter)}</strong> ${escapeHtml(letter.recipient)}<br>${escapeHtml(letter.address)}</p>
+    <p class="mt-3 text-sm"><strong>${recipientLabel(letter)}</strong> ${escapeHtml(letter.recipient)}<br>${escapeHtml(recipientAddressLines(letter)).replace(/\n/g, '<br>')}</p>
     <p class="mt-3 whitespace-pre-line break-words text-sm leading-relaxed">${escapeHtml(letter.body)}</p>
     ${letter.rows ? `<div class="mt-4">${dataTable(letter)}</div>` : ''}
     ${letter.note ? `<p class="mt-3 whitespace-pre-line text-sm leading-relaxed">${escapeHtml(letter.note)}</p>` : ''}

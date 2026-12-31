@@ -71,13 +71,7 @@ export const renderOrderForm = (order = null) => {
             ${Field('Nomor PO', `<input name="po" required maxlength="50" placeholder="Contoh: PO-025" value="${escapeHtml(order?.po ?? '')}" class="${inputClass}">`)}
           </div>
           <div class="mt-3 space-y-3">
-            ${Field('Alamat (jalan, RT/RW)', `<input name="street" required maxlength="150" placeholder="Contoh: Jl. Melati No. 5, RT 02/RW 04" value="${escapeHtml(order?.street ?? order?.address ?? '')}" class="${inputClass}">`)}
-            <div class="grid gap-3 sm:grid-cols-2">
-              ${Field('Kelurahan/Desa', `<input name="village" required maxlength="60" placeholder="Contoh: Sukamaju" value="${escapeHtml(order?.village ?? '')}" class="${inputClass}">`)}
-              ${Field('Kecamatan', `<input name="district" required maxlength="60" placeholder="Contoh: Cibeunying Kidul" value="${escapeHtml(order?.district ?? '')}" class="${inputClass}">`)}
-              ${Field('Kota/Kabupaten', `<input name="city" required maxlength="60" placeholder="Contoh: Bandung" value="${escapeHtml(order?.city ?? '')}" class="${inputClass}">`)}
-              ${Field('Kode Pos', `<input name="postal" required inputmode="numeric" maxlength="5" placeholder="Contoh: 40121" value="${escapeHtml(order?.postal ?? '')}" class="${inputClass}">`)}
-            </div>
+            ${Field('Alamat pelanggan', `<input name="address" required maxlength="250" placeholder="Contoh: Jl. Melati No. 5, Bandung" value="${escapeHtml(order?.address ?? '')}" class="${inputClass}">`, 'Isi alamat sesuai yang diberikan pelanggan. Alamat setengah lengkap tidak masalah.')}
             <div class="grid gap-3 sm:grid-cols-2">
               ${Field('Tanggal kirim', `<input name="day" type="date" required value="${escapeHtml(order?.day || localDay())}" class="${inputClass}">`)}
             </div>
@@ -85,6 +79,11 @@ export const renderOrderForm = (order = null) => {
               ${Field('DP (%)', `<input name="dp" type="number" min="0" max="100" step="any" required value="${percentValue(percent)}" class="${inputClass}">`, 'Persentase uang muka dari total pesanan. Isi 0 bila tanpa DP.')}
               ${Field('DP (Rp)', `<input name="dpAmount" type="number" min="0" step="any" required value="${amount}" class="${inputClass}">`, 'Nominal uang muka. Isi salah satu kolom, kolom lain dihitung otomatis.')}
             </div>
+            <label class="flex items-center gap-2 text-sm font-semibold">
+              <input name="dpPaid" type="checkbox" class="size-5 border-2 border-foreground accent-foreground" ${order?.dpPaid || order?.status === 3 ? 'checked' : ''}>
+              DP sudah dibayarkan
+            </label>
+            <p class="text-xs text-muted-foreground">Centang bila pelanggan sudah membayar DP. Invoice akan menagih sisa setelah DP.</p>
           </div>`,
       })}
 

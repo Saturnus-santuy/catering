@@ -188,11 +188,7 @@ const readCustomerChat = async (button) => {
       menu: getState().menu.map((item) => item.name),
     })
     form.elements.customer.value = pesanan.customer || ''
-    form.elements.street.value = pesanan.street || pesanan.address || ''
-    form.elements.village.value = pesanan.village || ''
-    form.elements.district.value = pesanan.district || ''
-    form.elements.city.value = pesanan.city || ''
-    form.elements.postal.value = pesanan.postal || ''
+    form.elements.address.value = pesanan.address || ''
     form.elements.day.value = pesanan.day || ''
     if (!form.elements.po.value) {
       const lastNumber = Math.max(
@@ -509,18 +505,19 @@ const submitOrderForm = async (form, data) => {
   if (form.dataset.dpSource === 'amount' && total > 0 && Number.isFinite(dpAmount)) {
     percent = (dpAmount / total) * 100
   }
-  const region = ['village', 'district', 'city', 'postal'].map(value)
   const fields = {
     customer: value('customer'),
     po: value('po'),
     day: value('day'),
-    street: value('street'),
-    village: value('village'),
-    district: value('district'),
-    city: value('city'),
-    postal: value('postal'),
-    address: [value('street'), ...region].filter(Boolean).join(', '),
+    // Alamat pelanggan satu kolom. Bagian lama dikosongkan agar tidak dipakai lagi.
+    street: '',
+    village: '',
+    district: '',
+    city: '',
+    postal: '',
+    address: value('address'),
     dpPercent: Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 20,
+    dpPaid: data.get('dpPaid') === 'on',
     items,
   }
 
@@ -545,7 +542,6 @@ const submitOrderForm = async (form, data) => {
     id: uid(),
     ...fields,
     status: 0,
-    dpPaid: false,
   }
   const saved = await save({ ...getState(), orders: [order, ...getState().orders] })
   if (!saved) return
