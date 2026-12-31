@@ -1,7 +1,7 @@
 // Menyusun surat, invoice, dan dokumen pesanan, lalu membuat pratinjaunya.
 import { brand, ORDER_DOCUMENTS, ROMAN_MONTHS } from '../data/config.js'
 import { escapeHtml, formatDate, localDay, rupiah, uid } from '../lib/format.js'
-import { downPayment, dpPercent, dueDay, orderBalance, orderTotal } from '../lib/order.js'
+import { downPayment, dueDay, orderBalance, orderTotal } from '../lib/order.js'
 import { Button } from '../ui/components.js'
 
 export const makeLetter = (state, data) => ({
@@ -32,18 +32,18 @@ const orderIntros = [
 ]
 
 const orderSummaries = (order) => [
-  [['Total penawaran', rupiah(orderTotal(order))], [`DP ${dpPercent(order)}% saat deal`, rupiah(downPayment(order))]],
+  [['Total penawaran', rupiah(orderTotal(order))], ['DP saat deal', rupiah(downPayment(order))]],
   [],
   [
     ['Total', rupiah(orderTotal(order))],
-    [`DP ${dpPercent(order)}%`, rupiah(downPayment(order))],
+    ['DP', rupiah(downPayment(order))],
     ['DP diterima', rupiah(order.dpPaid ? downPayment(order) : 0)],
     ['Sisa tagihan', rupiah(orderBalance(order))],
   ],
   [
     ['Total pesanan', rupiah(orderTotal(order))],
     ['Pembayaran diterima', rupiah(order.status === 3 ? orderTotal(order) : downPayment(order))],
-    ['Keterangan', order.status === 3 ? 'Lunas' : `Uang muka ${dpPercent(order)}%`],
+    ['Keterangan', order.status === 3 ? 'Lunas' : 'Uang muka'],
   ],
 ]
 

@@ -6,8 +6,8 @@ import {
   LETTER_TEMPLATES,
   ORDER_DOCUMENTS,
 } from './data/config.js'
-import { downloadFile, escapeHtml, localDay, rupiah, uid } from './lib/format.js'
-import { downPayment, dpPercent, orderBalance } from './lib/order.js'
+import { downloadFile, escapeHtml, localDay, percentText, percentValue, rupiah, uid } from './lib/format.js'
+import { downPayment, orderBalance } from './lib/order.js'
 import { icon } from './lib/icons.js'
 import { getState, save } from './store.js'
 import { getView, navigate, render } from './router.js'
@@ -38,21 +38,34 @@ const setStatus = (id, text) => {
   if (element) element.textContent = text
 }
 
-const updateOrderTotal = () => {
+// `source` menandai kolom DP yang terakhir diisi: 'percent', 'amount', atau '' (hitung ulang).
+const updateOrderTotal = (source = '') => {
+  const form = document.querySelector('#order-form')
   const output = document.querySelector('#order-total')
-  if (!output) return
-  const total = [...document.querySelectorAll('[data-item-row]')].reduce((sum, row) => {
+  if (!form || !output) return
+  const total = [...form.querySelectorAll('[data-item-row]')].reduce((sum, row) => {
     const qty = Number(row.querySelector('[name=qty]').value) || 0
     const price = Number(row.querySelector('[name=price]').value) || 0
     return sum + qty * price
   }, 0)
   output.value = rupiah(total)
-  const dpInput = document.querySelector('#order-form [name=dp]')
-  const percent = dpInput ? (Number(dpInput.value) || 0) : 20
+  if (source) form.dataset.dpSource = source
+  const percentInput = form.querySelector('[name=dp]')
+  const amountInput = form.querySelector('[name=dpAmount]')
+  const byAmount = form.dataset.dpSource === 'amount'
+  let percent = Math.min(100, Math.max(0, Number(percentInput?.value) || 0))
+  let amount = Math.round((total * percent) / 100)
+  if (byAmount) {
+    amount = Math.min(total, Math.max(0, Math.round(Number(amountInput?.value) || 0)))
+    percent = total > 0 ? Math.min(100, (amount / total) * 100) : 0
+    if (percentInput) percentInput.value = percentValue(percent)
+  } else if (amountInput) {
+    amountInput.value = amount
+  }
   const dpOutput = document.querySelector('#order-dp')
-  if (dpOutput) dpOutput.value = rupiah(Math.round((total * percent) / 100))
+  if (dpOutput) dpOutput.value = rupiah(amount)
   const dpLabel = document.querySelector('#order-dp-label')
-  if (dpLabel) dpLabel.textContent = `DP ${percent}%`
+  if (dpLabel) dpLabel.textContent = `DP ${percentText(percent)}%`
 }
 
 // Isi kotak dialog dengan pratinjau surat, lalu buka.
@@ -132,7 +145,7 @@ const billMessage = (order) => {
   const due = collectingDp
     ? ' saat pesanan disepakati'
     : `, paling lambat ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${localDay(1, `${order.day}T12:00:00`)}T12:00:00`))}`
-  return `Yth. ${order.customer}, pengingat ${collectingDp ? `DP ${dpPercent(order)}%` : 'pelunasan'} pesanan ${order.po} sebesar ${amount}${due}. Terima kasih — ${getState().business.name}.`
+  return `Yth. ${order.customer}, pengingat ${collectingDp ? 'DP' : 'pelunasan'} pesanan ${order.po} sebesar ${amount}${due}. Terima kasih — ${getState().business.name}.`
 }
 
 const copyBill = async (order) => {
@@ -420,7 +433,9 @@ const onDocumentInput = (event) => {
     setArchiveFilter('query', input.value)
     refreshArchive()
   }
-  if (input.closest('[data-item-row]') || input.name === 'dp') updateOrderTotal()
+  if (input.closest('[data-item-row]')) updateOrderTotal()
+  else if (input.name === 'dp') updateOrderTotal('percent')
+  else if (input.name === 'dpAmount') updateOrderTotal('amount')
 }
 
 const archiveFilterKeys = {
@@ -484,7 +499,12 @@ const submitOrderForm = async (form, data) => {
     qty: Number(quantities[index]),
     price: Number(prices[index]),
   }))
-  const percent = Number(value('dp'))
+  const total = items.reduce((sum, item) => sum + item.qty * item.price, 0)
+  const dpAmount = Number(value('dpAmount'))
+  let percent = Number(value('dp'))
+  if (form.dataset.dpSource === 'amount' && total > 0 && Number.isFinite(dpAmount)) {
+    percent = (dpAmount / total) * 100
+  }
   const fields = {
     customer: value('customer'),
     po: value('po'),

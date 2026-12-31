@@ -8,6 +8,13 @@ export const escapeHtml = (value = '') =>
 
 export const rupiah = (amount = 0) => `Rp${new Intl.NumberFormat('id-ID').format(amount)}`
 
+// Persen tanpa nol berlebih, contoh: 16,67. Dipakai untuk menampilkan DP.
+export const percentText = (value = 0) =>
+  new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
+
+// Persen untuk isian angka di form, maksimal 4 angka di belakang koma.
+export const percentValue = (value = 0) => String(Math.round(value * 10000) / 10000)
+
 // Tanggal lokal berformat YYYY-MM-DD, tanpa masalah zona waktu.
 export const localDay = (offsetDays = 0, from = new Date()) => {
   const day = new Date(from)

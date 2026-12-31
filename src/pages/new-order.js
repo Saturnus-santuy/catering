@@ -1,6 +1,6 @@
 // Formulir pesanan baru dan edit pesanan, termasuk isi otomatis dari chat pelanggan.
 import { getState } from '../store.js'
-import { escapeHtml, localDay, rupiah } from '../lib/format.js'
+import { escapeHtml, localDay, percentText, percentValue, rupiah } from '../lib/format.js'
 import { downPayment, dpPercent, orderTotal } from '../lib/order.js'
 import { icon } from '../lib/icons.js'
 import { Button, Card, Field, PageTitle, StatusMessage, inputClass, textareaClass } from '../ui/components.js'
@@ -35,6 +35,7 @@ export const renderOrderForm = (order = null) => {
   const editing = Boolean(order)
   const items = order?.items?.length ? order.items : [{}]
   const percent = order ? dpPercent(order) : 20
+  const amount = order ? downPayment(order) : 0
   return `
     ${PageTitle({
       title: editing ? 'Edit Pesanan' : 'Pesanan Baru',
@@ -44,7 +45,7 @@ export const renderOrderForm = (order = null) => {
       backLabel: 'Kembali',
       backAction: editing ? 'edit-back' : 'home',
     })}
-    <form id="order-form" ${editing ? `data-order-id="${escapeHtml(order.id)}"` : ''} novalidate class="space-y-4">
+    <form id="order-form" ${editing ? `data-order-id="${escapeHtml(order.id)}"` : ''} data-dp-source="percent" novalidate class="space-y-4">
       ${
         editing
           ? ''
@@ -73,7 +74,10 @@ export const renderOrderForm = (order = null) => {
             ${Field('Alamat pengiriman', `<input name="address" required maxlength="250" placeholder="Tulis alamat lengkap" value="${escapeHtml(order?.address ?? '')}" class="${inputClass}">`)}
             <div class="grid gap-3 sm:grid-cols-2">
               ${Field('Tanggal kirim', `<input name="day" type="date" required value="${escapeHtml(order?.day || localDay())}" class="${inputClass}">`)}
-              ${Field('DP (%)', `<input name="dp" type="number" min="0" max="100" step="any" required value="${percent}" class="${inputClass}">`, 'Persentase uang muka dari total pesanan. Isi 0 bila tanpa DP.')}
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              ${Field('DP (%)', `<input name="dp" type="number" min="0" max="100" step="any" required value="${percentValue(percent)}" class="${inputClass}">`, 'Persentase uang muka dari total pesanan. Isi 0 bila tanpa DP.')}
+              ${Field('DP (Rp)', `<input name="dpAmount" type="number" min="0" step="any" required value="${amount}" class="${inputClass}">`, 'Nominal uang muka. Isi salah satu kolom, kolom lain dihitung otomatis.')}
             </div>
           </div>`,
       })}
@@ -90,8 +94,8 @@ export const renderOrderForm = (order = null) => {
               <output id="order-total" class="font-display text-xl font-extrabold tabular-nums text-foreground">${rupiah(order ? orderTotal(order) : 0)}</output>
             </div>
             <div class="flex items-center justify-between text-muted-foreground">
-              <span id="order-dp-label">DP ${percent}%</span>
-              <output id="order-dp" class="tabular-nums text-foreground">${rupiah(order ? downPayment(order) : 0)}</output>
+              <span id="order-dp-label">DP ${percentText(percent)}%</span>
+              <output id="order-dp" class="tabular-nums text-foreground">${rupiah(amount)}</output>
             </div>
           </div>`,
       })}

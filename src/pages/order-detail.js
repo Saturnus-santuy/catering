@@ -1,6 +1,6 @@
 // Rincian satu pesanan: status, menu, pembayaran, dan dokumen.
 import { ORDER_DOCUMENTS, STAGES } from '../data/config.js'
-import { escapeHtml, formatDate, rupiah } from '../lib/format.js'
+import { escapeHtml, formatDate, percentText, rupiah } from '../lib/format.js'
 import { dueDay, downPayment, dpPercent, orderBalance, orderTotal } from '../lib/order.js'
 import { getState } from '../store.js'
 import { icon } from '../lib/icons.js'
@@ -92,7 +92,7 @@ export const renderOrderDetail = () => {
           title: 'Pembayaran',
           children: `
             <ul>
-              ${moneyRow(`DP ${dpPercent(order)}%`, rupiah(downPayment(order)))}
+              ${moneyRow(`DP ${percentText(dpPercent(order))}%`, rupiah(downPayment(order)))}
               ${moneyRow('Sisa pembayaran', rupiah(orderBalance(order)), true)}
               ${moneyRow('Batas pelunasan', formatDate(dueDay(order)))}
             </ul>
