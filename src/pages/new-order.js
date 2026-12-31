@@ -71,7 +71,13 @@ export const renderOrderForm = (order = null) => {
             ${Field('Nomor PO', `<input name="po" required maxlength="50" placeholder="Contoh: PO-025" value="${escapeHtml(order?.po ?? '')}" class="${inputClass}">`)}
           </div>
           <div class="mt-3 space-y-3">
-            ${Field('Alamat pengiriman', `<input name="address" required maxlength="250" placeholder="Tulis alamat lengkap" value="${escapeHtml(order?.address ?? '')}" class="${inputClass}">`)}
+            ${Field('Alamat (jalan, RT/RW)', `<input name="street" required maxlength="150" placeholder="Contoh: Jl. Melati No. 5, RT 02/RW 04" value="${escapeHtml(order?.street ?? order?.address ?? '')}" class="${inputClass}">`)}
+            <div class="grid gap-3 sm:grid-cols-2">
+              ${Field('Kelurahan/Desa', `<input name="village" required maxlength="60" placeholder="Contoh: Sukamaju" value="${escapeHtml(order?.village ?? '')}" class="${inputClass}">`)}
+              ${Field('Kecamatan', `<input name="district" required maxlength="60" placeholder="Contoh: Cibeunying Kidul" value="${escapeHtml(order?.district ?? '')}" class="${inputClass}">`)}
+              ${Field('Kota/Kabupaten', `<input name="city" required maxlength="60" placeholder="Contoh: Bandung" value="${escapeHtml(order?.city ?? '')}" class="${inputClass}">`)}
+              ${Field('Kode Pos', `<input name="postal" required inputmode="numeric" maxlength="5" placeholder="Contoh: 40121" value="${escapeHtml(order?.postal ?? '')}" class="${inputClass}">`)}
+            </div>
             <div class="grid gap-3 sm:grid-cols-2">
               ${Field('Tanggal kirim', `<input name="day" type="date" required value="${escapeHtml(order?.day || localDay())}" class="${inputClass}">`)}
             </div>

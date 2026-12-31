@@ -188,7 +188,11 @@ const readCustomerChat = async (button) => {
       menu: getState().menu.map((item) => item.name),
     })
     form.elements.customer.value = pesanan.customer || ''
-    form.elements.address.value = pesanan.address || ''
+    form.elements.street.value = pesanan.street || pesanan.address || ''
+    form.elements.village.value = pesanan.village || ''
+    form.elements.district.value = pesanan.district || ''
+    form.elements.city.value = pesanan.city || ''
+    form.elements.postal.value = pesanan.postal || ''
     form.elements.day.value = pesanan.day || ''
     if (!form.elements.po.value) {
       const lastNumber = Math.max(
@@ -505,11 +509,17 @@ const submitOrderForm = async (form, data) => {
   if (form.dataset.dpSource === 'amount' && total > 0 && Number.isFinite(dpAmount)) {
     percent = (dpAmount / total) * 100
   }
+  const region = ['village', 'district', 'city', 'postal'].map(value)
   const fields = {
     customer: value('customer'),
     po: value('po'),
     day: value('day'),
-    address: value('address'),
+    street: value('street'),
+    village: value('village'),
+    district: value('district'),
+    city: value('city'),
+    postal: value('postal'),
+    address: [value('street'), ...region].filter(Boolean).join(', '),
     dpPercent: Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 20,
     items,
   }
@@ -577,9 +587,13 @@ const submitBusinessForm = async (data) => {
   const value = (name) => String(data.get(name) ?? '').trim()
   const business = {
     name: value('name'),
-    address: value('address'),
-    contact: value('contact'),
+    street: value('street'),
+    village: value('village'),
+    district: value('district'),
     city: value('city'),
+    postal: value('postal'),
+    address: ['street', 'village', 'district', 'city', 'postal'].map(value).filter(Boolean).join(', '),
+    contact: value('contact'),
     signer: value('signer'),
     role: value('role'),
     bank: value('bank'),

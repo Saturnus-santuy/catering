@@ -36,9 +36,14 @@ export const renderSettings = () => {
           children: `
             <div class="space-y-3">
               ${textField('name', 'Nama katering', business.name, 'required maxlength="80"')}
-              ${textField('address', 'Alamat usaha', business.address, 'required maxlength="250"')}
+              ${textField('street', 'Alamat usaha (jalan, RT/RW)', business.street ?? business.address, 'required maxlength="150"')}
+              <div class="grid gap-3 sm:grid-cols-2">
+                ${textField('village', 'Kelurahan/Desa', business.village, 'maxlength="60"')}
+                ${textField('district', 'Kecamatan', business.district, 'maxlength="60"')}
+                ${textField('city', 'Kota/Kabupaten', business.city, 'maxlength="60"')}
+                ${textField('postal', 'Kode Pos', business.postal, 'inputmode="numeric" maxlength="5"')}
+              </div>
               ${textField('contact', 'Kontak usaha', business.contact, 'required maxlength="120"')}
-              ${textField('city', 'Kota (untuk tanggal surat)', business.city, 'maxlength="60"')}
               ${textField('signer', 'Nama penanda tangan', business.signer, 'maxlength="80"')}
               ${textField('role', 'Jabatan', business.role, 'maxlength="60"')}
               ${textField('bank', 'Rekening untuk invoice', business.bank, 'maxlength="120" placeholder="BCA 123456 a.n. Nama"')}
